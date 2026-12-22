@@ -109,7 +109,7 @@ export default function HomePage() {
         <div className="space-y-2">
           <span className="section-label"><Gamepad2 size={14}/> INTERACTIVE_LAB</span>
           <h2 className="heading-md">Engineering Arcade</h2>
-          <p className="text-sm-body max-w-lg">{language === 'id' ? 'Eksplorasi empat sistem lewat puzzle jaringan kecil. Tanpa login, tanpa batas waktu.' : 'Explore four systems through a small network puzzle. No login, no time limit.'}</p>
+          <p className="text-sm-body max-w-lg">{language === 'id' ? 'Mainkan puzzle jaringan, dekoder sinyal, dan kuis engineering. Tanpa login atau batas waktu.' : 'Play network puzzles, decode binary signals, and test engineering knowledge. No login, no time limit.'}</p>
         </div>
         <Link href="/arcade" className="btn-ghost shrink-0 self-start sm:self-auto">{language === 'id' ? 'Masuk lab' : 'Enter the lab'} <ArrowUpRight size={14}/></Link>
       </motion.section>

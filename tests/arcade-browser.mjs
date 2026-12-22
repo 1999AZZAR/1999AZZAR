@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { request } from 'node:http';
 import { levels, moveGame, newGame, isComplete } from '../src/lib/arcade.ts';
+import { signalChallenges, engineeringQuestions } from '../src/lib/engineering-lab.ts';
 
 const require=createRequire(import.meta.url);
 const { chromium }=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -67,7 +68,6 @@ try {
   await page.getByRole('link',{name:'Enter the lab'}).click();
   await page.waitForURL('**/arcade');
   await logo.waitFor();
-  await page.getByRole('button',{name:'Start playing'}).click();
   const board=page.getByRole('group',{name:'Game board, use arrow keys or WASD'});
   for(let i=0;i<levels.length;i++){
     assert.equal(await page.locator('.arcade-tile[data-player=true]').count(),1);
@@ -78,9 +78,38 @@ try {
   await page.getByRole('button',{name:'Right',exact:true}).click();
   await page.getByRole('button',{name:'Reset'}).click();
   assert.match(await page.locator('#arcade-status').innerText(),/0 moves/);
+  // Signal side-game: incorrect attempt, solve all six, and verify state survives mode switches.
+  await page.getByRole('button',{name:/Signal Decoder/}).click();
+  const signal=page.locator('#lab-signal');
+  await signal.getByRole('button',{name:'Check signal'}).click();
+  await signal.locator('[data-signal-result="retry"]').waitFor();
+  for (let i=0;i<signalChallenges.length;i++){
+    const {target,width}=signalChallenges[i];
+    for(let bit=0;bit<width;bit++){const weight=2**bit;if(target&weight)await signal.locator('[data-bit-weight="'+weight+'"]').click();}
+    assert.equal(await signal.locator('[data-signal-value]').innerText(),String(target));
+    await signal.getByRole('button',{name:'Check signal'}).click();
+    await signal.locator('[data-signal-result="correct"]').waitFor();
+    await signal.getByRole('button',{name:i===signalChallenges.length-1?'Play again':'Next challenge'}).click();
+  }
+  // Knowledge quiz: one wrong answer, then all correct; replay resets.
+  await page.getByRole('button',{name:/Engineering Quiz/}).click();
+  const quiz=page.locator('#lab-quiz');
+  for(let i=0;i<engineeringQuestions.length;i++){
+    const correct=engineeringQuestions[i].correct;
+    await quiz.locator('[data-quiz-choice="'+(i===0?(correct+1)%4:correct)+'"]').click();
+    await quiz.locator('[data-answer="correct"]').waitFor();
+    if(i===0){
+      await page.getByRole('button',{name:/Network Routing/}).click();
+      await page.getByRole('button',{name:/Engineering Quiz/}).click();
+      assert.equal(await quiz.locator('[data-answer="wrong"]').count(),1);
+    }
+    await quiz.getByRole('button',{name:i===engineeringQuestions.length-1?'See results':'Next question'}).click();
+  }
+  assert.equal(await quiz.locator('[data-quiz-total]').innerText(),'7/8');
+  await quiz.getByRole('button',{name:'Try again'}).click();
+  assert.equal(await quiz.locator('[data-quiz-choice]').count(),4);
   await page.evaluate(()=>localStorage.setItem('language','id'));
   await page.reload();
-  await page.getByRole('button',{name:'Mulai bermain'}).click();
   await page.getByRole('button',{name:'Kanan',exact:true}).waitFor();
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(base);
@@ -92,10 +121,20 @@ try {
   await mobile.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
   const mp=await mobile.newPage();
   await mp.goto(base+'/arcade');
-  await mp.getByRole('button',{name:'Start playing'}).click();
-  await mp.getByRole('button',{name:'Right',exact:true}).tap();
+  const rightKey=mp.getByRole('button',{name:'Right',exact:true});
+  await rightKey.waitFor();
+  const keyBox=await rightKey.boundingBox();
+  assert.ok(keyBox.width>=44 && keyBox.height>=44, 'touch keypad must be easy to tap');
+  assert.ok(keyBox.y+keyBox.height<=812, 'keypad should be visible in the first mobile viewport');
+  await rightKey.tap();
   assert.match(await mp.locator('#arcade-status').innerText(),/1 moves/);
   assert.equal(await mp.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+  await mp.getByRole('button',{name:/Signal Decoder/}).tap();
+  await mp.locator('[data-bit-weight="1"]').tap();
+  assert.equal(await mp.locator('[data-signal-value]').innerText(),'1');
+  await mp.getByRole('button',{name:/Engineering Quiz/}).tap();
+  await mp.locator('[data-quiz-choice="1"]').tap();
+  assert.equal(await mp.locator('[data-answer="correct"]').count(),1);
   await mp.goto(base);
   const mobileLogo=mp.locator('[data-blotcat-logo]');
   const mobilePupils=mp.locator('[data-blotcat-pupils]');
@@ -107,7 +146,7 @@ try {
   assert.notEqual(await mobilePupils.getAttribute('transform'),'translate(0 0)');
   assert.deepEqual(await mobileLogo.boundingBox(),mobileFixed);
   assert.equal(await mp.locator('.blotcat-follower, .blotcat-toggle').count(),0);
-  console.log('PASS: fixed desktop gaze and touch gaze, no second cursor, 4 levels, reset, ID, reduced motion, mobile controls and layout.');
+  console.log('PASS: fixed desktop gaze and touch gaze, no second cursor, 4 routing levels, immediate accessible keypad, reset, all 6 binary challenges, 8 quiz questions, ID, reduced motion, touch and mobile layout.');
 } finally {
   await browser?.close();
   child.kill('SIGTERM');

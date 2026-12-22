@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import EngineeringArcade from '@/components/ui/engineering-arcade';
+import EngineeringLab from '@/components/ui/engineering-lab';
 
 export const metadata: Metadata = {
   title: 'Engineering Arcade',
-  description: 'Explore four engineering projects through a small network-routing puzzle.',
+  description: 'Explore practical engineering through network routing, a binary signal decoder and an interactive quiz.',
   alternates: {canonical:'/arcade'},
 };
 
 export default function ArcadePage() {
-  return <div className="page-container section-spacing"><EngineeringArcade/></div>;
+  return <div className="page-container arcade-page section-spacing"><EngineeringLab/></div>;
 }

@@ -13,6 +13,11 @@ on:
       - 'src/components/ui/navbar.tsx'
       - 'src/components/ui/engineering-arcade.tsx'
       - 'src/lib/arcade.ts'
+      - 'src/lib/engineering-lab.ts'
+      - 'src/components/ui/engineering-lab.tsx'
+      - 'src/components/ui/signal-decoder.tsx'
+      - 'src/components/ui/engineering-quiz.tsx'
+      - 'tests/engineering-lab.test.mjs'
       - 'tests/arcade*'
       - '.github/workflows/portfolio-interactions.yml'
   workflow_dispatch:
@@ -31,7 +36,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: node --experimental-strip-types --test tests/arcade.test.mjs
+      - run: node --experimental-strip-types --test tests/arcade.test.mjs tests/engineering-lab.test.mjs
       - run: npx tsc --noEmit
       - run: npm run build
       - name: Install isolated browser test dependency
