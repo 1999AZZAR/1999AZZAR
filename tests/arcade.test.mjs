@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { levels, newGame, moveGame, isComplete, locate, tileAt } from '../src/lib/arcade.ts';
+import { levels, newGame, moveGame, isComplete, locate, tileAt, createRoutingRound, canSolve } from '../src/lib/arcade.ts';
 
 const directions=['up','down','left','right'];
 for(const level of levels) {
@@ -44,3 +44,21 @@ for(const level of levels) {
     assert.ok(isComplete(level,moveGame(level,ready,direction)));
   });
 }
+
+test('randomized 4-level rounds are solvable and varied across 80 seeds',()=>{
+  const layouts=new Set();
+  for(let seed=1;seed<=80;seed++){
+    let state=seed;
+    const rng=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+    const round=createRoutingRound(rng);
+    assert.equal(round.length,4);
+    for(const level of round){
+      assert.equal(level.board.length,6);
+      assert.equal(level.board.join('').length,36);
+      for(const tile of ['S','A','B','G'])assert.equal(level.board.join('').split(tile).length-1,1);
+      assert.ok(canSolve(level));
+      layouts.add(level.board.join(''));
+    }
+  }
+  assert.ok(layouts.size>280);
+});
