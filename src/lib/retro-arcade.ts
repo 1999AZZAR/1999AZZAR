@@ -36,25 +36,43 @@ function bricks(round:number):Brick[]{
 export function newPaddle(mode:PaddleMode,random=Math.random):Paddle{
  return {mode,x:128,opponent:128,ball:{x:160,y:160},velocity:{x:random()<.5?-2:2,y:-3},bricks:mode==='breakout'?bricks(1):[],score:0,lives:3,round:1,over:false,won:false};
 }
+function serve(s:Paddle,vy:number,random:()=>number):Paddle{
+ return {...s,ball:{x:160,y:160},velocity:{x:random()<.5?-2:2,y:vy}};
+}
+function bounceVelocity(ballX:number,paddleX:number,speed:number):Point{
+ const x=clamp((ballX-paddleX-PADDLE_W/2)/12,-4,4);
+ return {x:Math.abs(x)<.6?.6:x,y:speed};
+}
+function insidePaddle(x:number,paddleX:number){return x>=paddleX-BALL_R&&x<=paddleX+PADDLE_W+BALL_R;}
+function advanceBall(s:Paddle,x:number,opponent:number):Paddle{
+ let vx=s.velocity.x,bx=s.ball.x+vx;
+ if(bx<BALL_R||bx>WIDTH-BALL_R){bx=clamp(bx,BALL_R,WIDTH-BALL_R);vx=-vx;}
+ const by=s.ball.y+s.velocity.y;
+ return {...s,x,opponent,ball:{x:bx,y:by},velocity:{x:vx,y:s.velocity.y}};
+}
+function bouncePlayer(previous:Paddle,s:Paddle):Paddle{
+ if(s.velocity.y<=0||previous.ball.y+BALL_R>PADDLE_Y||s.ball.y+BALL_R<PADDLE_Y||!insidePaddle(s.ball.x,s.x))return s;
+ return {...s,ball:{x:s.ball.x,y:PADDLE_Y-BALL_R},velocity:bounceVelocity(s.ball.x,s.x,-Math.min(5,Math.abs(s.velocity.y)+.04))};
+}
+function pongRules(previous:Paddle,s:Paddle,random:()=>number):Paddle{
+ if(s.velocity.y<0&&previous.ball.y-BALL_R>=19&&s.ball.y-BALL_R<=19&&insidePaddle(s.ball.x,s.opponent))return {...s,ball:{x:s.ball.x,y:19+BALL_R},velocity:bounceVelocity(s.ball.x,s.opponent,Math.min(5,Math.abs(s.velocity.y)+.06))};
+ if(s.ball.y<-BALL_R){const score=s.score+1;return serve({...s,score,round:s.round+1,won:score>=7,over:score>=7},3,random);}
+ return s;
+}
+function intersects(b:Brick,ball:Point){return b.live&&ball.x+BALL_R>=b.x&&ball.x-BALL_R<=b.x+brickWidth&&ball.y+BALL_R>=b.y&&ball.y-BALL_R<=b.y+brickHeight;}
+function breakoutRules(previous:Paddle,s:Paddle,random:()=>number):Paddle{
+ if(s.ball.y<BALL_R)s={...s,ball:{x:s.ball.x,y:BALL_R},velocity:{x:s.velocity.x,y:Math.abs(s.velocity.y)}};
+ const hit=s.bricks.findIndex(b=>intersects(b,s.ball));
+ if(hit>=0)s={...s,bricks:s.bricks.map((b,i)=>i===hit?{...b,live:false}:b),score:s.score+10,ball:{x:s.ball.x,y:previous.ball.y},velocity:{x:s.velocity.x,y:-s.velocity.y}};
+ if(s.bricks.every(b=>!b.live)){const round=s.round+1;return serve({...s,round,bricks:bricks(round)},-Math.min(5,3+round*.15),random);}
+ return s;
+}
 export function paddleStep(s:Paddle,input:number,aim:number|null,random=Math.random):Paddle{
  if(s.over)return s;
  const x=clamp(aim===null?s.x+input*5:aim-PADDLE_W/2,0,WIDTH-PADDLE_W);
  const opponent=clamp(s.opponent+clamp(s.ball.x-s.opponent-PADDLE_W/2,-2.4,2.4),0,WIDTH-PADDLE_W);
- let vx=s.velocity.x,vy=s.velocity.y,bx=s.ball.x+vx,by=s.ball.y+vy;
- let score=s.score,lives=s.lives,round=s.round,nextBricks=s.bricks,won=false,over=false;
- if(bx<BALL_R||bx>WIDTH-BALL_R){bx=clamp(bx,BALL_R,WIDTH-BALL_R);vx=-vx;}
- if(vy>0&&s.ball.y+BALL_R<=PADDLE_Y&&by+BALL_R>=PADDLE_Y&&bx>=x-BALL_R&&bx<=x+PADDLE_W+BALL_R){
-   by=PADDLE_Y-BALL_R;vy=-Math.min(5,Math.abs(vy)+.04);vx=clamp((bx-x-PADDLE_W/2)/12,-4,4);if(Math.abs(vx)<.6)vx=.6;
- }
- if(s.mode==='pong'){
-   if(vy<0&&s.ball.y-BALL_R>=19&&by-BALL_R<=19&&bx>=opponent-BALL_R&&bx<=opponent+PADDLE_W+BALL_R){by=19+BALL_R;vy=Math.min(5,Math.abs(vy)+.06);vx=clamp((bx-opponent-PADDLE_W/2)/12,-4,4);if(Math.abs(vx)<.6)vx=.6;}
-   if(by<-BALL_R){score++;round++;won=score>=7;over=won;bx=160;by=160;vx=random()<.5?-2:2;vy=3;}
- }else{
-   if(by<BALL_R){by=BALL_R;vy=Math.abs(vy);}
-   const hit=s.bricks.findIndex(b=>b.live&&bx+BALL_R>=b.x&&bx-BALL_R<=b.x+brickWidth&&by+BALL_R>=b.y&&by-BALL_R<=b.y+brickHeight);
-   if(hit>=0){nextBricks=s.bricks.map((b,i)=>i===hit?{...b,live:false}:b);score+=10;vy=-vy;by=s.ball.y;}
-   if(nextBricks.every(b=>!b.live)){round++;nextBricks=bricks(round);bx=160;by=160;vx=random()<.5?-2:2;vy=-Math.min(5,3+round*.15);}
- }
- if(by>HEIGHT+BALL_R){lives--;over=lives===0;bx=160;by=160;vx=random()<.5?-2:2;vy=-3;}
- return {...s,x,opponent,ball:{x:bx,y:by},velocity:{x:vx,y:vy},bricks:nextBricks,score,lives,round,over,won};
+ const moved=bouncePlayer(s,advanceBall(s,x,opponent));
+ const next=s.mode==='pong'?pongRules(s,moved,random):breakoutRules(s,moved,random);
+ if(next.ball.y>HEIGHT+BALL_R){const lives=next.lives-1;return serve({...next,lives,over:lives===0},-3,random);}
+ return next;
 }
