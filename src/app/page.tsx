@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight, Cpu, Activity, Globe, Newspaper, Shield } from 'lucide-react';
+import { ArrowUpRight, Cpu, Activity, Globe, Newspaper, Shield, Gamepad2 } from 'lucide-react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import RotatingSkills from '@/components/ui/rotating-skills';
@@ -103,6 +103,16 @@ export default function HomePage() {
           </motion.div>
         </div>
       </section>
+
+      {/* INTERACTIVE LAB */}
+      <motion.section variants={fadeUp} className="card-surface p-6 md:p-8 mb-12 md:mb-16 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div className="space-y-2">
+          <span className="section-label"><Gamepad2 size={14}/> INTERACTIVE_LAB</span>
+          <h2 className="heading-md">Engineering Arcade</h2>
+          <p className="text-sm-body max-w-lg">{language === 'id' ? 'Eksplorasi empat sistem lewat puzzle jaringan kecil. Tanpa login, tanpa batas waktu.' : 'Explore four systems through a small network puzzle. No login, no time limit.'}</p>
+        </div>
+        <Link href="/arcade" className="btn-ghost shrink-0 self-start sm:self-auto">{language === 'id' ? 'Masuk lab' : 'Enter the lab'} <ArrowUpRight size={14}/></Link>
+      </motion.section>
 
       {/* JOURNAL */}
       <section>

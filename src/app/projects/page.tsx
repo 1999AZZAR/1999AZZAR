@@ -6,6 +6,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Star, GitFork, Globe, Code2, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import Fuse from 'fuse.js';
+import Link from 'next/link';
 import { ProjectGridSkeleton } from '@/components/ui/skeletons';
 
 type ViewType = 'web' | 'repos';
@@ -14,7 +15,7 @@ const PAGE_SIZE = 12;
 
 export default function ProjectsPage() {
   const { projects, loading, error } = useGitHubProjects();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [currentView, setCurrentView] = useState<ViewType>('repos');
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -94,6 +95,7 @@ export default function ProjectsPage() {
             <p className="text-sm-body">
               {t('portoSubheadline' as any)}
             </p>
+            <Link href="/arcade" className="mono-meta inline-flex items-center gap-2 hover:text-accent">{language === 'id' ? 'Jelajahi Engineering Arcade' : 'Explore Engineering Arcade'} <ArrowUpRight size={12}/></Link>
             
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-text/50" size={16} />
