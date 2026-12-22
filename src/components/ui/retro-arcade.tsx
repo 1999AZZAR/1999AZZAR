@@ -46,7 +46,21 @@ function makeDirection(snake:boolean,phase:Phase,desired:InputRef<Direction>,hel
  return (d:Direction)=>{if(phase!=='playing')return;if(snake){desired.current=d;return;}if(d!=='left'&&d!=='right')return;aim.current=null;held.current=d==='left'?-1:1;const dx=held.current*5;setState(prev=>({...prev,x:Math.max(0,Math.min(WIDTH-PADDLE_W,(prev as Paddle).x+dx))} as Paddle));};
 }
 
-function RetroSide({id,snake,phase,won,round,toggle,reset}:{id:boolean;snake:boolean;phase:Phase;won:boolean;round:number;toggle:()=>void;reset:()=>void}){return <aside className="retro-side"><span className="mono-meta">{id?'CARA MAIN':'HOW TO PLAY'}</span><p className="text-sm-body">{id?(snake?'Gunakan tombol arah atau WASD.':'Geser jari di arena, tahan tombol kiri/kanan, atau gunakan keyboard.'):(snake?'Use the direction buttons, arrow keys or WASD.':'Drag on the arena, hold left/right, or use the keyboard.')}</p><p className="typewriter text-xs">{id?'Spasi: mulai/jeda. Rekor tersimpan di perangkat ini.':'Space: start/pause. Best scores stay on this device.'}</p><div className="flex flex-wrap gap-2"><button type="button" className="btn-ghost !py-2 !px-3" disabled={phase==='ready'||phase==='over'} onClick={toggle}>{phase==='playing'?<Pause size={16}/>:<Play size={16}/>} {phase==='playing'?(id?'Jeda':'Pause'):(id?'Lanjut':'Resume')}</button><button className="btn-ghost !py-2 !px-3" type="button" onClick={reset}><RotateCcw size={16}/> {id?'Ulang':'Reset'}</button></div><p role="status" className="text-sm font-medium text-accent">{phase==='over'?(won?(id?'Ronde selesai!':'You won!'):(id?'Coba pecahkan rekormu.':'Try beating your best.')):!snake&&phase==='playing'?(id?'Ronde ':'Round ')+round:''}</p></aside>;}
+const sideLabels={
+ en:{heading:'HOW TO PLAY',snake:'Use the direction buttons, arrow keys or WASD.',paddle:'Drag on the arena, hold left/right, or use the keyboard.',hint:'Space: start/pause. Best scores stay on this device.',pause:'Pause',resume:'Resume',reset:'Reset',won:'You won!',lost:'Try beating your best.',round:'Round '},
+ id:{heading:'CARA MAIN',snake:'Gunakan tombol arah atau WASD.',paddle:'Geser jari di arena, tahan tombol kiri/kanan, atau gunakan keyboard.',hint:'Spasi: mulai/jeda. Rekor tersimpan di perangkat ini.',pause:'Jeda',resume:'Lanjut',reset:'Ulang',won:'Ronde selesai!',lost:'Coba pecahkan rekormu.',round:'Ronde '},
+};
+function RetroSide({id,snake,phase,won,round,toggle,reset}:{id:boolean;snake:boolean;phase:Phase;won:boolean;round:number;toggle:()=>void;reset:()=>void}){
+ const copy=sideLabels[id?'id':'en'];const playing=phase==='playing';
+ const status=phase==='over'?copy[won?'won':'lost']:!snake&&playing?copy.round+round:'';
+ return <aside className="retro-side">
+   <span className="mono-meta">{copy.heading}</span>
+   <p className="text-sm-body">{copy[snake?'snake':'paddle']}</p><p className="typewriter text-xs">{copy.hint}</p>
+   <div className="flex flex-wrap gap-2"><button type="button" className="btn-ghost !py-2 !px-3" disabled={phase==='ready'||phase==='over'} onClick={toggle}>{playing?<Pause size={16}/>:<Play size={16}/>} {copy[playing?'pause':'resume']}</button>
+   <button className="btn-ghost !py-2 !px-3" type="button" onClick={reset}><RotateCcw size={16}/> {copy.reset}</button></div>
+   <p role="status" className="text-sm font-medium text-accent">{status}</p>
+ </aside>;
+}
 
 function useRetroGame(mode:RetroMode,active:boolean){
  const [state,setState]=useState<Snake|Paddle>(()=>mode==='snake'?newSnake(()=>.4):newPaddle(mode,()=>.4));
