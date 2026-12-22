@@ -1,10 +1,3 @@
-export const signalChallenges = [
-  {width:4,target:5},{width:4,target:10},{width:4,target:13},
-  {width:6,target:22},{width:6,target:37},{width:6,target:45},
-] as const;
-export function bitValue(bits: readonly boolean[]) {
-  return bits.reduce((value,bit)=>value*2+Number(bit),0);
-}
 type Localized = {en:string;id:string};
 export type Question = {topic:string; question:Localized; options:readonly Localized[]; correct:number; explanation:Localized};
 export const engineeringQuestions:readonly Question[]=[
@@ -59,9 +52,4 @@ export function createQuizSession(previous: readonly Question[] = [], random: ()
     const order=shuffleItems(question.options.map((_,i)=>i),random);
     return {...question,options:order.map(i=>question.options[i]),correct:order.indexOf(question.correct)};
   });
-}
-export function createSignalRound(random: () => number = Math.random): {width:number;target:number}[] {
-  const small=shuffleItems(Array.from({length:14},(_,i)=>i+1),random).slice(0,3).map(target=>({width:4,target}));
-  const large=shuffleItems(Array.from({length:47},(_,i)=>i+16),random).slice(0,3).map(target=>({width:6,target}));
-  return [...small,...large];
 }

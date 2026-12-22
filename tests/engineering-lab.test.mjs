@@ -1,23 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bitValue, signalChallenges, engineeringQuestions, createQuizSession, createSignalRound, quizSessionSize} from '../src/lib/engineering-lab.ts';
+import {engineeringQuestions, createQuizSession, quizSessionSize} from '../src/lib/engineering-lab.ts';
 
-test('bitValue matches binary for every 6-bit combination',()=>{
-  for(let n=0;n<64;n++){
-    const bits=n.toString(2).padStart(6,'0').split('').map(x=>x==='1');
-    assert.equal(bitValue(bits),n);
-  }
-});
-test('all six binary challenges have distinct representable targets',()=>{
-  assert.equal(signalChallenges.length,6);
-  const targets=new Set();
-  for(const {target,width} of signalChallenges){
-    assert.ok(target>0 && target<2**width);
-    assert.ok(!targets.has(target));
-    targets.add(target);
-    assert.equal(bitValue(target.toString(2).padStart(width,'0').split('').map(x=>x==='1')),target);
-  }
-});
 test('all quiz questions contain four distinct bilingual options and valid answers',()=>{
   assert.equal(engineeringQuestions.length,32);
   const answers=new Set();
@@ -52,15 +36,4 @@ test('quiz sessions sample exactly nine unique questions, shuffle options correc
   const old=new Set(previous.map(q=>q.question.en));
   assert.ok(next.every(q=>!old.has(q.question.en)));
   assert.notDeepEqual(createQuizSession([],seeded(2)),previous);
-});
-test('random signal rounds contain six unique representable targets with progressive widths',()=>{
-  const signatures=new Set();
-  for(let i=1;i<=30;i++){
-    const round=createSignalRound(seeded(i));
-    assert.deepEqual(round.map(q=>q.width),[4,4,4,6,6,6]);
-    assert.equal(new Set(round.map(q=>q.target)).size,6);
-    for(const q of round)assert.ok(q.target>0&&q.target<2**q.width);
-    signatures.add(round.map(q=>q.target).join(','));
-  }
-  assert.ok(signatures.size>25);
 });

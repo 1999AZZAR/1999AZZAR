@@ -109,7 +109,7 @@ export default function HomePage() {
         <div className="space-y-2">
           <span className="section-label"><Gamepad2 size={14}/> INTERACTIVE_LAB</span>
           <h2 className="heading-md">Engineering Arcade</h2>
-          <p className="text-sm-body max-w-lg">{language === 'id' ? 'Mainkan enam game gratis: Snake, Brick Breaker, Pong, puzzle jaringan, dekoder sinyal, dan kuis. Tanpa login.' : 'Six free browser games: Snake, Brick Breaker, Pong, network puzzles, signal decoding and engineering quiz. No login.'}</p>
+          <p className="text-sm-body max-w-lg">{language === 'id' ? 'Mainkan enam game gratis: Snake, Brick Breaker, Pong, puzzle jaringan, Space Shooter, dan kuis. Tanpa login.' : 'Six free browser games: Snake, Brick Breaker, Pong, network puzzles, Space Shooter and engineering quiz. No login.'}</p>
         </div>
         <Link href="/arcade" className="btn-ghost shrink-0 self-start sm:self-auto">{language === 'id' ? 'Masuk lab' : 'Enter the lab'} <ArrowUpRight size={14}/></Link>
       </motion.section>

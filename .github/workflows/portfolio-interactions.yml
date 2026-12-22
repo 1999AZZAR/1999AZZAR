@@ -19,11 +19,13 @@ on:
       - 'src/hooks/use-auto-advance.ts'
       - 'src/hooks/use-natural-blink.ts'
       - 'src/components/ui/engineering-lab.tsx'
-      - 'src/components/ui/signal-decoder.tsx'
       - 'src/components/ui/engineering-quiz.tsx'
       - 'tests/engineering-lab.test.mjs'
       - 'tests/arcade*'
       - 'tests/retro-arcade.test.mjs'
+      - 'tests/space-shooter.test.mjs'
+      - 'src/lib/space-shooter.ts'
+      - 'src/components/ui/space-shooter.tsx'
       - 'src/lib/retro-arcade.ts'
       - 'src/components/ui/retro-arcade.tsx'
       - 'src/components/ui/footer.tsx'
@@ -45,7 +47,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: node --experimental-strip-types --test tests/arcade.test.mjs tests/engineering-lab.test.mjs tests/retro-arcade.test.mjs
+      - run: node --experimental-strip-types --test tests/arcade.test.mjs tests/engineering-lab.test.mjs tests/retro-arcade.test.mjs tests/space-shooter.test.mjs
       - run: npx tsc --noEmit
       - run: npm run build
       - name: Install isolated browser test dependency
