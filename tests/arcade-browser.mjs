@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { request } from 'node:http';
 import { levels, moveGame, newGame, isComplete } from '../src/lib/arcade.ts';
-import { signalChallenges, engineeringQuestions } from '../src/lib/engineering-lab.ts';
+import { signalChallenges, engineeringQuestions, quizSessionSize } from '../src/lib/engineering-lab.ts';
 
 const require=createRequire(import.meta.url);
 const { chromium }=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -65,13 +65,22 @@ try {
   assert.notEqual(await pupils.getAttribute('transform'),east);
   assert.deepEqual(await logo.boundingBox(),fixed);
   assert.equal(await page.locator('.blotcat-follower, .blotcat-toggle').count(),0);
+  const eyes=page.locator('[data-blotcat-eyes]');
+  await eyes.waitFor();
+  await page.waitForFunction(()=>document.querySelector('[data-blotcat-eyes]')?.getAttribute('data-blink')==='closed',{},{timeout:9000});
+  await page.waitForFunction(()=>document.querySelector('[data-blotcat-eyes]')?.getAttribute('data-blink')==='open');
+  assert.deepEqual(await logo.boundingBox(),fixed);
   await page.getByRole('link',{name:'Enter the lab'}).click();
   await page.waitForURL('**/arcade');
   await logo.waitFor();
+  await page.locator('[data-routing-ready=true]').waitFor();
+  await page.getByRole('button',{name:'Auto-next: ON',exact:true}).click();
   const board=page.getByRole('group',{name:'Game board, use arrow keys or WASD'});
   for(let i=0;i<levels.length;i++){
     assert.equal(await page.locator('.arcade-tile[data-player=true]').count(),1);
-    for(const direction of solution(levels[i]))await board.press(keys[direction]);
+    const tiles=await page.locator('#lab-routing .arcade-tile').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-tile')));
+    const actual={...levels[i],board:Array.from({length:6},(_,row)=>tiles.slice(row*6,row*6+6).join(''))};
+    for(const direction of solution(actual))await board.press(keys[direction]);
     await page.getByText('Network connected.',{exact:false}).waitFor();
     await page.getByRole('button',{name:i===levels.length-1?'Play again':'Next level'}).click();
   }
@@ -81,33 +90,56 @@ try {
   // Signal side-game: incorrect attempt, solve all six, and verify state survives mode switches.
   await page.getByRole('button',{name:/Signal Decoder/}).click();
   const signal=page.locator('#lab-signal');
+  await signal.locator('[data-signal-ready=true]').waitFor();
   await signal.getByRole('button',{name:'Check signal'}).click();
   await signal.locator('[data-signal-result="retry"]').waitFor();
   for (let i=0;i<signalChallenges.length;i++){
-    const {target,width}=signalChallenges[i];
+    const target=Number(await signal.locator('[data-signal-target]').innerText());
+    const width=await signal.locator('[data-bit-weight]').count();
     for(let bit=0;bit<width;bit++){const weight=2**bit;if(target&weight)await signal.locator('[data-bit-weight="'+weight+'"]').click();}
     assert.equal(await signal.locator('[data-signal-value]').innerText(),String(target));
     await signal.getByRole('button',{name:'Check signal'}).click();
     await signal.locator('[data-signal-result="correct"]').waitFor();
     await signal.getByRole('button',{name:i===signalChallenges.length-1?'Play again':'Next challenge'}).click();
   }
-  // Knowledge quiz: one wrong answer, then all correct; replay resets.
+  // Auto continuous signal: after a solved target, the next random target arrives without a click.
+  await page.getByRole('button',{name:'Auto-next: OFF',exact:true}).click();
+  const autoTarget=Number(await signal.locator('[data-signal-target]').innerText());
+  for(let bit=0;bit<4;bit++){const weight=2**bit;if(autoTarget&weight)await signal.locator('[data-bit-weight="'+weight+'"]').click();}
+  await signal.getByRole('button',{name:'Check signal'}).click();
+  await page.waitForFunction(old=>Number(document.querySelector('[data-signal-target]')?.textContent)!==old,autoTarget,{timeout:6000});
+  await page.getByRole('button',{name:'Auto-next: ON',exact:true}).click();
+  // Quiz uses nine unique randomly selected bank questions; option order is shuffled.
   await page.getByRole('button',{name:/Engineering Quiz/}).click();
   const quiz=page.locator('#lab-quiz');
-  for(let i=0;i<engineeringQuestions.length;i++){
-    const correct=engineeringQuestions[i].correct;
+  await quiz.locator('[data-quiz-ready=true]').waitFor();
+  const seen=new Set();
+  for(let i=0;i<quizSessionSize;i++){
+    const displayed=await quiz.locator('[data-quiz-question]').innerText();
+    assert.ok(!seen.has(displayed));seen.add(displayed);
+    const question=engineeringQuestions.find(q=>q.question.en===displayed);
+    assert.ok(question,'question should come from the public quiz bank');
+    const answer=question.options[question.correct].en;
+    const choices=await quiz.locator('[data-quiz-choice]').allTextContents();
+    const correct=choices.findIndex(text=>text.includes(answer));
+    assert.ok(correct>=0);
     await quiz.locator('[data-quiz-choice="'+(i===0?(correct+1)%4:correct)+'"]').click();
     await quiz.locator('[data-answer="correct"]').waitFor();
     if(i===0){
       await page.getByRole('button',{name:/Network Routing/}).click();
       await page.getByRole('button',{name:/Engineering Quiz/}).click();
       assert.equal(await quiz.locator('[data-answer="wrong"]').count(),1);
+      await page.getByRole('button',{name:'Auto-next: OFF',exact:true}).click();
+      await page.waitForFunction(old=>document.querySelector('[data-quiz-question]')?.textContent!==old,displayed,{timeout:9000});
+      await page.getByRole('button',{name:'Auto-next: ON',exact:true}).click();
+    }else{
+      await quiz.getByRole('button',{name:i===quizSessionSize-1?'See results':'Next question'}).click();
     }
-    await quiz.getByRole('button',{name:i===engineeringQuestions.length-1?'See results':'Next question'}).click();
   }
-  assert.equal(await quiz.locator('[data-quiz-total]').innerText(),'7/8');
+  assert.equal(await quiz.locator('[data-quiz-total]').innerText(),'8/9');
   await quiz.getByRole('button',{name:'Try again'}).click();
   assert.equal(await quiz.locator('[data-quiz-choice]').count(),4);
+  assert.ok(!seen.has(await quiz.locator('[data-quiz-question]').innerText()));
   await page.evaluate(()=>localStorage.setItem('language','id'));
   await page.reload();
   await page.getByRole('button',{name:'Kanan',exact:true}).waitFor();
@@ -117,23 +149,28 @@ try {
   await page.mouse.move(800,400);
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.equal(await pupils.getAttribute('transform'),'translate(0 0)');
+  assert.equal(await page.locator('[data-blotcat-eyes]').getAttribute('data-blink'),'open');
   const mobile=await browser.newContext({viewport:{width:375,height:812},deviceScaleFactor:2,isMobile:true,hasTouch:true});
   await mobile.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
   const mp=await mobile.newPage();
   await mp.goto(base+'/arcade');
+  await mp.locator('[data-routing-ready=true]').waitFor();
   const rightKey=mp.getByRole('button',{name:'Right',exact:true});
   await rightKey.waitFor();
   const keyBox=await rightKey.boundingBox();
   assert.ok(keyBox.width>=44 && keyBox.height>=44, 'touch keypad must be easy to tap');
   console.log("Mobile keypad box",keyBox);
   assert.ok(keyBox.y+keyBox.height<=812, 'keypad should be visible in the first mobile viewport');
-  await rightKey.tap();
+  const openRight=await mp.locator('.arcade-tile').nth(1).getAttribute('data-tile')!=='#';
+  await (openRight?rightKey:mp.getByRole('button',{name:'Down',exact:true})).tap();
   assert.match(await mp.locator('#arcade-status').innerText(),/1 moves/);
   assert.equal(await mp.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
   await mp.getByRole('button',{name:/Signal Decoder/}).tap();
+  await mp.locator('[data-signal-ready=true]').waitFor();
   await mp.locator('[data-bit-weight="1"]').tap();
   assert.equal(await mp.locator('[data-signal-value]').innerText(),'1');
   await mp.getByRole('button',{name:/Engineering Quiz/}).tap();
+  await mp.locator('[data-quiz-ready=true]').waitFor();
   await mp.locator('[data-quiz-choice="1"]').tap();
   assert.equal(await mp.locator('[data-answer="correct"]').count(),1);
   await mp.goto(base);
@@ -153,7 +190,7 @@ try {
   assert.notEqual(await mobilePupils.getAttribute('transform'),'translate(0 0)');
   assert.deepEqual(await mobileLogo.boundingBox(),mobileFixed);
   assert.equal(await mp.locator('.blotcat-follower, .blotcat-toggle').count(),0);
-  console.log('PASS: fixed desktop gaze and touch gaze, no second cursor, 4 routing levels, immediate accessible keypad, reset, all 6 binary challenges, 8 quiz questions, ID, reduced motion, touch and mobile layout.');
+  console.log('PASS: fixed desktop gaze and touch gaze, no second cursor, natural blink, randomized routing, immediate accessible keypad, reset, all 6 random binary challenges, 9-item quiz with auto-next, new deck, ID, reduced motion, touch and mobile layout.');
 } finally {
   await browser?.close();
   child.kill('SIGTERM');

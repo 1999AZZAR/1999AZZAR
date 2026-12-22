@@ -14,6 +14,8 @@ on:
       - 'src/components/ui/engineering-arcade.tsx'
       - 'src/lib/arcade.ts'
       - 'src/lib/engineering-lab.ts'
+      - 'src/hooks/use-auto-advance.ts'
+      - 'src/hooks/use-natural-blink.ts'
       - 'src/components/ui/engineering-lab.tsx'
       - 'src/components/ui/signal-decoder.tsx'
       - 'src/components/ui/engineering-quiz.tsx'

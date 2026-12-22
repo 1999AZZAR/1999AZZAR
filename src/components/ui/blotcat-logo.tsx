@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useNaturalBlink } from '@/hooks/use-natural-blink';
 
 /**
  * The logo stays fixed. Only the two pupils move, using local pointer
@@ -9,6 +10,8 @@ import { useEffect, useRef } from 'react';
 export default function BlotcatLogo() {
   const logo = useRef<SVGSVGElement>(null);
   const pupils = useRef<SVGGElement>(null);
+  const eyeGroup = useRef<SVGGElement>(null);
+  useNaturalBlink(eyeGroup);
 
   useEffect(() => {
     const face = logo.current;
@@ -61,6 +64,7 @@ export default function BlotcatLogo() {
   return <svg ref={logo} data-blotcat-logo width="32" height="32" viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
     <path d="M7 20 5.5 6 17 12a20 20 0 0 1 6 0L34.5 6 33 20c3 10-4 15-13 15S4 30 7 20Z" fill="var(--color-text)" stroke="var(--color-paper-3)" strokeWidth="1.35" strokeLinejoin="round"/>
     <path d="m8.2 10.5 6.1 4.7-5.3 1.1Zm23.6 0-6.1 4.7 5.3 1.1Z" fill="var(--color-accent-2)"/>
+    <g ref={eyeGroup} className="blotcat-eyes" data-blotcat-eyes data-blink="open">
     <ellipse cx="13.8" cy="22" rx="4.5" ry="4" fill="var(--color-paper-3)"/>
     <ellipse cx="26.2" cy="22" rx="4.5" ry="4" fill="var(--color-paper-3)"/>
     <g ref={pupils} data-blotcat-pupils transform="translate(0 0)">
@@ -68,6 +72,7 @@ export default function BlotcatLogo() {
       <circle cx="26.2" cy="22" r="1.9" fill="var(--color-text)"/>
       <circle cx="13.2" cy="21.4" r=".5" fill="var(--color-paper-3)"/>
       <circle cx="25.6" cy="21.4" r=".5" fill="var(--color-paper-3)"/>
+    </g>
     </g>
     <path d="m18.5 27.5 1.5 1.4 1.5-1.4M20 28.9v1.2m0 0-2.7 1m2.7-1 2.7 1" stroke="var(--color-paper-3)" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round"/>
     <path d="m6.4 24.8-3.2-1m3.3 4-3.4.8m30.5-3.8 3.2-1m-3.3 4 3.4.8" stroke="var(--color-paper-3)" strokeWidth="1.1" strokeLinecap="round"/>

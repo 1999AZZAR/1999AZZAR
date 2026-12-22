@@ -528,3 +528,10 @@
   .arcade-playfield > :first-child { order:-2; }
   .arcade-keypad { order:-1; padding:.4rem; margin-top:0; margin-bottom:.6rem; }
 }
+
+/* Blink only the logo's eye group; gaze stays in the nested pupil transform. */
+.blotcat-eyes { transform-box:fill-box; transform-origin:center; transition:transform 75ms ease-in-out; }
+.blotcat-eyes[data-blink=closed] { transform:scaleY(.08); }
+@media (prefers-reduced-motion:reduce) {
+  .blotcat-eyes[data-blink] { transition:none; transform:none; }
+}

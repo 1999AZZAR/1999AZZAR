@@ -29,3 +29,43 @@ export function moveGame(level: Level, game: Game, direction: Direction): Game {
   const linked = tile === 'A' && game.linked === 0 ? 1 : tile === 'B' && game.linked === 1 ? 2 : game.linked;
   return {position, linked, moves:game.moves+1};
 }
+
+const movement: Direction[] = ['up','down','left','right'];
+
+export function canSolve(level: Level): boolean {
+  const start=newGame(level), queue=[start], seen=new Set<string>();
+  for(let i=0;i<queue.length;i++){
+    const game=queue[i], key=game.position.join(',')+':'+game.linked;
+    if(seen.has(key))continue;
+    seen.add(key);
+    if(isComplete(level,game))return true;
+    for(const direction of movement){
+      const next=moveGame(level,game,direction);
+      if(next!==game)queue.push(next);
+    }
+  }
+  return false;
+}
+export function createRoutingLevel(template: Level, random:()=>number=Math.random): Level {
+  // Bounded search: create fresh layouts, then accept only a playable route.
+  for(let attempt=0;attempt<32;attempt++){
+    const cells=Array.from({length:34},(_,i)=>i+1);
+    for(let i=cells.length-1;i>0;i--){
+      const j=Math.floor(random()*(i+1));
+      [cells[i],cells[j]]=[cells[j],cells[i]];
+    }
+    const tiles=Array<string>(36).fill('.');
+    tiles[0]='S'; tiles[35]='G';
+    tiles[cells[0]]='A'; tiles[cells[1]]='B';
+    const walls=5+Math.floor(random()*4);
+    for(const pos of cells.slice(2,2+walls))tiles[pos]='#';
+    const board=Array.from({length:6},(_,i)=>tiles.slice(i*6,i*6+6).join(''));
+    const candidate={...template,board};
+    if(canSolve(candidate))return candidate;
+  }
+  // Original four templates have independent solvability tests.
+  return template;
+}
+export function createRoutingRound(random:()=>number=Math.random): Level[] {
+  return levels.map(level=>createRoutingLevel(level,random));
+}
