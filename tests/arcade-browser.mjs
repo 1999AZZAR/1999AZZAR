@@ -141,6 +141,12 @@ try {
   const mobilePupils=mp.locator('[data-blotcat-pupils]');
   await mobileLogo.waitFor();
   assert.equal(await mp.getByRole('link',{name:'Azzar, home'}).count(),1);
+  const mobileWordmark=mp.getByRole('link',{name:'Azzar, home'}).getByText('Azzar.',{exact:true});
+  assert.ok(await mobileWordmark.isVisible(),'mobile wordmark must stay visible');
+  await mp.setViewportSize({width:320,height:640});
+  assert.ok(await mobileWordmark.isVisible(),'compact phone wordmark must stay visible');
+  assert.equal(await mp.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
+  await mp.setViewportSize({width:375,height:812});
   const mobileFixed=await mobileLogo.boundingBox();
   await mp.locator('h1').tap();
   await mp.waitForFunction(()=>document.querySelector('[data-blotcat-pupils]')?.getAttribute('transform')!=='translate(0 0)');

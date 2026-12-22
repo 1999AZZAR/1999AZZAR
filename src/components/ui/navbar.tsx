@@ -50,7 +50,7 @@ export default function Navbar() {
           <div className="w-9 h-9 rounded-md bg-accent flex items-center justify-center shrink-0">
             <BlotcatLogo />
           </div>
-          <span className="font-display font-semibold tracking-tight hidden sm:block text-sm">
+          <span className="font-display font-semibold tracking-tight whitespace-nowrap text-sm">
             Azzar<span className="text-accent">.</span>
           </span>
         </Link>
