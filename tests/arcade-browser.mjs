@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { request } from 'node:http';
 import { levels, moveGame, newGame, isComplete } from '../src/lib/arcade.ts';
 
 const require=createRequire(import.meta.url);
@@ -34,10 +35,16 @@ try {
     if(n===59)throw Error('Local app not ready');
     await new Promise(resolve=>setTimeout(resolve,500));
   }
-  const canonical=await fetch(base+'/arcade',{headers:{host:'azzar.netlify.app'},redirect:'manual'});
+  function requestHost(host) {
+    return new Promise((resolve,reject)=>{
+      const req=request({hostname:'127.0.0.1',port,path:'/arcade',headers:{Host:host}},res=>{res.resume();resolve({status:res.statusCode,location:res.headers.location});});
+      req.on('error',reject);req.end();
+    });
+  }
+  const canonical=await requestHost('azzar.netlify.app');
   assert.equal(canonical.status,301);
-  assert.equal(new URL(canonical.headers.get('location')).hostname,'glassgallery.my.id');
-  const preview=await fetch(base+'/arcade',{headers:{host:'deploy-preview-24--azzar.netlify.app'},redirect:'manual'});
+  assert.equal(new URL(canonical.location).hostname,'glassgallery.my.id');
+  const preview=await requestHost('deploy-preview-24--azzar.netlify.app');
   assert.equal(preview.status,200);
   browser=await chromium.launch({headless:true,chromiumSandbox:true, executablePath:process.env.CHROMIUM_EXECUTABLE || undefined});
   const context=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
