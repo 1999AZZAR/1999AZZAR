@@ -141,7 +141,7 @@ try {
   assert.equal(await quiz.locator('[data-quiz-choice]').count(),4);
   assert.ok(!seen.has(await quiz.locator('[data-quiz-question]').innerText()));
   await page.evaluate(()=>localStorage.setItem('language','id'));
-  await page.reload();
+  await page.goto(base+'/arcade');
   await page.getByRole('button',{name:'Kanan',exact:true}).waitFor();
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto(base);
@@ -190,6 +190,25 @@ try {
   assert.notEqual(await mobilePupils.getAttribute('transform'),'translate(0 0)');
   assert.deepEqual(await mobileLogo.boundingBox(),mobileFixed);
   assert.equal(await mp.locator('.blotcat-follower, .blotcat-toggle').count(),0);
+  await mp.goto(base+'/arcade#snake');
+  const snake=mp.locator('#lab-snake');await snake.waitFor();
+  await snake.getByRole('button',{name:'Start',exact:true}).tap();
+  await snake.locator('[data-retro-phase=playing]').waitFor();
+  await snake.getByRole('button',{name:'Up',exact:true}).tap();
+  await mp.getByRole('button',{name:/Brick Breaker/}).tap();
+  await snake.locator('[data-retro-phase=paused]').waitFor({state:'attached'});
+  const breaker=mp.locator('#lab-breakout');await breaker.getByRole('button',{name:'Start',exact:true}).tap();
+  await breaker.locator('[data-retro-phase=playing]').waitFor();
+  const right=breaker.getByRole('button',{name:'Right',exact:true});assert.ok((await right.boundingBox()).height>=44);
+  let paddle=breaker.locator('svg rect.retro-head');const x=Number(await paddle.getAttribute('x'));await right.tap();assert.ok(Number(await paddle.getAttribute('x'))>x);
+  await breaker.getByRole('button',{name:'Pause',exact:true}).tap();await breaker.locator('[data-retro-phase=paused]').waitFor();
+  await mp.getByRole('button',{name:/Pocket Pong/}).tap();const pong=mp.locator('#lab-pong');await pong.getByRole('button',{name:'Start',exact:true}).tap();await pong.locator('[data-retro-phase=playing]').waitFor();
+  assert.ok(await mp.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  await mp.setViewportSize({width:320,height:640});assert.ok(await mp.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  await page.evaluate(()=>localStorage.setItem('language','en'));
+  await page.goto(base+'/arcade#breakout');const desktopBreaker=page.locator('#lab-breakout');await desktopBreaker.getByRole('button',{name:'Start',exact:true}).click();
+  const arena=desktopBreaker.getByRole('group',{name:'Game arena, arrow keys and space'});const dp=desktopBreaker.locator('svg rect.retro-head');const before=Number(await dp.getAttribute('x'));await arena.press('ArrowLeft');assert.ok(Number(await dp.getAttribute('x'))<before);await arena.press('Space');await desktopBreaker.locator('[data-retro-phase=paused]').waitFor();
+  console.log('PASS: retro deep links, snake touch, paddle touch, pause on mode switch, desktop keyboard and compact layout.');
   console.log('PASS: fixed desktop gaze and touch gaze, no second cursor, natural blink, randomized routing, immediate accessible keypad, reset, all 6 random binary challenges, 9-item quiz with auto-next, new deck, ID, reduced motion, touch and mobile layout.');
 } finally {
   await browser?.close();

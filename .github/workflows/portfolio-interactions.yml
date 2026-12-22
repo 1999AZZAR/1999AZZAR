@@ -21,6 +21,11 @@ on:
       - 'src/components/ui/engineering-quiz.tsx'
       - 'tests/engineering-lab.test.mjs'
       - 'tests/arcade*'
+      - 'tests/retro-arcade.test.mjs'
+      - 'src/lib/retro-arcade.ts'
+      - 'src/components/ui/retro-arcade.tsx'
+      - 'src/components/ui/footer.tsx'
+      - 'src/lib/translations.ts'
       - '.github/workflows/portfolio-interactions.yml'
   workflow_dispatch:
 
@@ -38,7 +43,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: node --experimental-strip-types --test tests/arcade.test.mjs tests/engineering-lab.test.mjs
+      - run: node --experimental-strip-types --test tests/arcade.test.mjs tests/engineering-lab.test.mjs tests/retro-arcade.test.mjs
       - run: npx tsc --noEmit
       - run: npm run build
       - name: Install isolated browser test dependency
