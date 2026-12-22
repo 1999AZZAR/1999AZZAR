@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+<title>Blotcat — Glass Gallery</title>
+<rect width="40" height="40" rx="8" fill="#900000"/>
+<g transform="translate(2 2) scale(.9)">
+    <path d="M7 20 5.5 6 17 12a20 20 0 0 1 6 0L34.5 6 33 20c3 10-4 15-13 15S4 30 7 20Z" fill="#190f0a" stroke="#eee9dc" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="m8.2 10.5 6.1 4.7-5.3 1.1Zm23.6 0-6.1 4.7 5.3 1.1Z" fill="#a12f2f"/>
+    <g>
+    <ellipse cx="13.8" cy="22" rx="4.5" ry="4" fill="#eee9dc"/>
+    <ellipse cx="26.2" cy="22" rx="4.5" ry="4" fill="#eee9dc"/>
+    <g transform="translate(0 0)">
+      <circle cx="13.8" cy="22" r="1.9" fill="#190f0a"/>
+      <circle cx="26.2" cy="22" r="1.9" fill="#190f0a"/>
+      <circle cx="13.2" cy="21.4" r=".5" fill="#eee9dc"/>
+      <circle cx="25.6" cy="21.4" r=".5" fill="#eee9dc"/>
+    </g>
+    </g>
+    <path d="m18.5 27.5 1.5 1.4 1.5-1.4M20 28.9v1.2m0 0-2.7 1m2.7-1 2.7 1" stroke="#eee9dc" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m6.4 24.8-3.2-1m3.3 4-3.4.8m30.5-3.8 3.2-1m-3.3 4 3.4.8" stroke="#eee9dc" stroke-width="1.1" stroke-linecap="round"/>
+  </g>
+</svg>

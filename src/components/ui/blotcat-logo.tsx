@@ -78,3 +78,8 @@ export default function BlotcatLogo() {
     <path d="m6.4 24.8-3.2-1m3.3 4-3.4.8m30.5-3.8 3.2-1m-3.3 4 3.4.8" stroke="var(--color-paper-3)" strokeWidth="1.1" strokeLinecap="round"/>
   </svg>;
 }
+
+/** Shared red brand badge: navbar and footer use the same SVG and gaze behaviour. */
+export function BlotcatMark({placement}:{placement:'navbar'|'footer'}) {
+  return <span data-brand-mark={placement} className={'rounded-md bg-accent flex items-center justify-center shrink-0 '+(placement==='navbar'?'w-9 h-9':'w-10 h-10')}><BlotcatLogo/></span>;
+}

@@ -6,6 +6,8 @@ on:
       - 'src/app/arcade/**'
       - 'src/app/globals.css'
       - 'src/app/layout.tsx'
+      - 'public/blotcat.svg'
+      - 'public/blotcat-180.png'
       - 'src/app/page.tsx'
       - 'src/app/projects/page.tsx'
       - 'src/components/ui/blotcat-companion.tsx'
