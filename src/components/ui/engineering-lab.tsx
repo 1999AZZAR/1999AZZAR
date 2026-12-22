@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Gamepad2, Rocket, BookOpenCheck, MoveRight, Grid3X3, CircleDot } from 'lucide-react';
+import { Gamepad2, Rocket, BookOpenCheck, MoveRight, Grid3X3, CircleDot, Volume2, VolumeX } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import EngineeringArcade from '@/components/ui/engineering-arcade';
 import SpaceShooter from '@/components/ui/space-shooter';
 import EngineeringQuiz from '@/components/ui/engineering-quiz';
 import RetroArcade from '@/components/ui/retro-arcade';
+import { ArcadeAudioProvider,useArcadeSoundControl } from '@/context/ArcadeAudioContext';
 
 const modes=[
   {id:'routing', Icon:Gamepad2, en:'Network Routing', idLabel:'Jalur Jaringan', detail:{en:'4 levels',id:'4 level'}},
@@ -18,6 +19,11 @@ const modes=[
 ] as const;
 type Mode=typeof modes[number]['id'];
 
+function SoundControl({id}:{id:boolean}){
+  const {enabled,toggle}=useArcadeSoundControl();
+  return <button type="button" onClick={toggle} className="btn-ghost !py-2 !px-2 text-xs arcade-sfx-toggle" aria-label={id?'Efek suara':'Sound effects'} aria-pressed={enabled} data-arcade-sfx={enabled?'on':'off'}>{enabled?<Volume2 size={16}/>:<VolumeX size={16}/>} SFX: {enabled?'ON':'OFF'}</button>;
+}
+
 export default function EngineeringLab() {
   const {language}=useLanguage();
   const id=language==='id';
@@ -25,9 +31,9 @@ export default function EngineeringLab() {
   const [auto,setAuto]=useState(true);
   useEffect(()=>{const read=()=>{const hash=window.location.hash.slice(1);if(hash==='signal'){setMode('shooter');window.history.replaceState(null,'','#shooter');}else if(modes.some(m=>m.id===hash))setMode(hash as Mode);};read();window.addEventListener('hashchange',read);return()=>window.removeEventListener('hashchange',read);},[]);
   const select=(key:Mode)=>{setMode(key);window.history.replaceState(null,'','#'+key);};
-  return <div className="space-y-3 md:space-y-7">
+  return <ArcadeAudioProvider scope={mode}><div className="space-y-3 md:space-y-7">
     <header>
-      <div className="flex justify-between items-center gap-3"><span className="section-label">INTERACTIVE_LAB</span><span className="stamp">{id?'MAIN & BELAJAR':'PLAY & LEARN'}</span></div>
+      <div className="flex justify-between items-center gap-3"><span className="section-label">INTERACTIVE_LAB</span><SoundControl id={id}/></div>
       <h1 className="heading-xl mt-3 !text-[clamp(2rem,5vw,3.8rem)]">Engineering Arcade</h1>
       <p className="text-sm-body max-w-2xl mt-2">{id?'Enam permainan: dua tantangan engineering dan empat arcade retro. Main gratis, pecahkan rekor, tanpa akun.':'Six games: two engineering challenges and four retro arcade classics. Free to play, beat your best, no account.'}</p>
     </header>
@@ -44,5 +50,5 @@ export default function EngineeringLab() {
     <div id="lab-shooter" hidden={mode!=='shooter'}><SpaceShooter active={mode==='shooter'}/></div>
     <div id="lab-quiz" hidden={mode!=='quiz'}><EngineeringQuiz auto={auto&&mode==='quiz'}/></div>
     {(['snake','breakout','pong'] as const).map(key=><div id={'lab-'+key} key={key} hidden={mode!==key}><RetroArcade mode={key} active={mode===key}/></div>)}
-  </div>;
+  </div></ArcadeAudioProvider>;
 }

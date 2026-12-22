@@ -25,6 +25,9 @@ on:
       - 'tests/retro-arcade.test.mjs'
       - 'tests/space-shooter.test.mjs'
       - 'src/lib/space-shooter.ts'
+      - 'src/lib/arcade-sfx.ts'
+      - 'src/lib/arcade-cues.ts'
+      - 'src/context/ArcadeAudioContext.tsx'
       - 'src/components/ui/space-shooter.tsx'
       - 'src/lib/retro-arcade.ts'
       - 'src/components/ui/retro-arcade.tsx'
@@ -47,7 +50,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: node --experimental-strip-types --test tests/arcade.test.mjs tests/engineering-lab.test.mjs tests/retro-arcade.test.mjs tests/space-shooter.test.mjs
+      - run: node --experimental-strip-types --test tests/arcade.test.mjs tests/engineering-lab.test.mjs tests/retro-arcade.test.mjs tests/space-shooter.test.mjs tests/arcade-sfx.test.mjs
       - run: npx tsc --noEmit
       - run: npm run build
       - name: Install isolated browser test dependency

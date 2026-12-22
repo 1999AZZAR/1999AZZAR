@@ -28,6 +28,12 @@ function solution(level){
   }
   throw Error('No solution');
 }
+function installAudioProbe(){
+  window.__arcadeAudio={starts:0,stops:0,running:0};
+  const start=OscillatorNode.prototype.start,stop=OscillatorNode.prototype.stop;
+  OscillatorNode.prototype.start=function(...args){window.__arcadeAudio.starts++;if(this.context.state==='running')window.__arcadeAudio.running++;return start.apply(this,args);};
+  OscillatorNode.prototype.stop=function(...args){window.__arcadeAudio.stops++;return stop.apply(this,args);};
+}
 let browser;
 try {
   for(let n=0;n<60;n++){
@@ -50,6 +56,7 @@ try {
   browser=await chromium.launch({headless:true,chromiumSandbox:true, executablePath:process.env.CHROMIUM_EXECUTABLE || undefined});
   const context=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
   await context.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
+  await context.addInitScript(installAudioProbe);
   const page=await context.newPage();
   await page.goto(base);
   const logo=page.locator('[data-brand-mark=navbar] [data-blotcat-logo]');
@@ -93,6 +100,7 @@ try {
   await page.waitForURL('**/arcade');
   await logo.waitFor();
   await page.locator('[data-routing-ready=true]').waitFor();
+  assert.equal(await page.evaluate(()=>window.__arcadeAudio.starts),0,'arcade must not autoplay');
   await page.getByRole('button',{name:'Auto-next: ON',exact:true}).click();
   const board=page.getByRole('group',{name:'Game board, use arrow keys or WASD'});
   for(let i=0;i<levels.length;i++){
@@ -103,6 +111,7 @@ try {
     await page.getByText('Network connected.',{exact:false}).waitFor();
     await page.getByRole('button',{name:i===levels.length-1?'Play again':'Next level'}).click();
   }
+  await page.waitForFunction(()=>window.__arcadeAudio.running>0);
   await page.getByRole('button',{name:'Right',exact:true}).click();
   await page.getByRole('button',{name:'Reset'}).click();
   assert.match(await page.locator('#arcade-status').innerText(),/0 moves/);
@@ -120,8 +129,10 @@ try {
   const oldShip=await ship.getAttribute('transform');
   await shooterArena.press('ArrowRight');
   assert.notEqual(await ship.getAttribute('transform'),oldShip);
+  const beforeLaser=await page.evaluate(()=>window.__arcadeAudio.starts);
   await shooterArena.press('Space');
   await shooter.locator('[data-shooter-shot]').first().waitFor();
+  await page.waitForFunction(n=>window.__arcadeAudio.starts>n,beforeLaser);
   await shooterArena.press('Escape');
   await shooter.locator('[data-retro-phase=paused]').waitFor();
   const pausedShip=await ship.getAttribute('transform');
@@ -177,6 +188,7 @@ try {
   assert.equal(await page.locator('footer [data-blotcat-eyes]').getAttribute('data-blink'),'open');
   const mobile=await browser.newContext({viewport:{width:375,height:812},deviceScaleFactor:2,isMobile:true,hasTouch:true});
   await mobile.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
+  await mobile.addInitScript(installAudioProbe);
   const mp=await mobile.newPage();
   await mp.goto(base+'/arcade');
   await mp.locator('[data-routing-ready=true]').waitFor();
@@ -189,6 +201,7 @@ try {
   const openRight=await mp.locator('.arcade-tile').nth(1).getAttribute('data-tile')!=='#';
   await (openRight?rightKey:mp.getByRole('button',{name:'Down',exact:true})).tap();
   assert.match(await mp.locator('#arcade-status').innerText(),/1 moves/);
+  await mp.waitForFunction(()=>window.__arcadeAudio.running>0);
   assert.equal(await mp.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
   await mp.getByRole('button',{name:/Space Shooter/}).tap();
   const mobileShooter=mp.locator('#lab-shooter');
@@ -200,8 +213,10 @@ try {
   assert.ok((await left.boundingBox()).height>=44);
   await left.tap();
   assert.notEqual(await mobileShip.getAttribute('transform'),mobileStart);
+  const touchLaser=await mp.evaluate(()=>window.__arcadeAudio.starts);
   await mobileShooter.getByRole('button',{name:'Fire',exact:true}).tap();
   await mobileShooter.locator('[data-shooter-shot]').first().waitFor();
+  await mp.waitForFunction(n=>window.__arcadeAudio.starts>n,touchLaser);
   const beforeAim=await mobileShip.getAttribute('transform');
   const spaceField=mobileShooter.locator('.retro-board svg');
   const spaceBox=await spaceField.boundingBox();
@@ -254,6 +269,37 @@ try {
   await page.evaluate(()=>localStorage.setItem('language','en'));
   await page.goto(base+'/arcade#breakout');const desktopBreaker=page.locator('#lab-breakout');await desktopBreaker.getByRole('button',{name:'Start',exact:true}).click();
   const arena=desktopBreaker.getByRole('group',{name:'Game arena, arrow keys and space'});const dp=desktopBreaker.locator('svg rect.retro-head');const before=Number(await dp.getAttribute('x'));await arena.press('ArrowLeft');assert.ok(Number(await dp.getAttribute('x'))<before);await arena.press('Space');await desktopBreaker.locator('[data-retro-phase=paused]').waitFor();
+  // Real Web Audio activation and global persistent mute, in an isolated context.
+  const audioContext=await browser.newContext({viewport:{width:1000,height:800}});
+  await audioContext.addInitScript(installAudioProbe);
+  await audioContext.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
+  const ap=await audioContext.newPage();
+  await ap.goto(base+'/arcade#snake');
+  const audioSnake=ap.locator('#lab-snake');
+  await audioSnake.waitFor();
+  const soundButton=ap.getByRole('button',{name:'Sound effects'});
+  assert.equal(await soundButton.getAttribute('aria-pressed'),'true');
+  assert.equal(await ap.evaluate(()=>window.__arcadeAudio.starts),0);
+  await audioSnake.getByRole('button',{name:'Start',exact:true}).click();
+  await ap.waitForFunction(()=>window.__arcadeAudio.running>0);
+  await soundButton.click();
+  await ap.locator('[data-arcade-sfx=off]').waitFor();
+  const mutedCount=await ap.evaluate(()=>window.__arcadeAudio.starts);
+  await audioSnake.getByRole('button',{name:'Reset',exact:true}).click();
+  await audioSnake.getByRole('button',{name:'Start',exact:true}).click();
+  await ap.waitForTimeout(350);
+  assert.equal(await ap.evaluate(()=>window.__arcadeAudio.starts),mutedCount);
+  await ap.reload();
+  await ap.locator('[data-arcade-sfx=off]').waitFor();
+  assert.equal(await ap.evaluate(()=>window.__arcadeAudio.starts),0);
+  await audioSnake.getByRole('button',{name:'Start',exact:true}).click();
+  await ap.waitForTimeout(300);
+  assert.equal(await ap.evaluate(()=>window.__arcadeAudio.starts),0);
+  await soundButton.click();
+  await ap.locator('[data-arcade-sfx=on]').waitFor();
+  await ap.waitForFunction(()=>window.__arcadeAudio.running>0);
+  await audioContext.close();
+  console.log('PASS: real Web Audio starts on desktop and touch actions; no autoplay; global mute stays off across reload and resumes on request.');
   console.log('PASS: retro deep links, snake touch, paddle touch, pause on mode switch, desktop keyboard and compact layout.');
   console.log('PASS: fixed desktop gaze and touch gaze, no second cursor, natural blink, randomized routing, immediate accessible keypad, reset, Space Shooter keyboard/touch, legacy hash, 9-item quiz with auto-next, new deck, ID, reduced motion, touch and mobile layout.');
 } finally {

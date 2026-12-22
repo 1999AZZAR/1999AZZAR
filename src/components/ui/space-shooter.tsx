@@ -3,6 +3,8 @@
 import {useCallback,useEffect,useRef,useState,type KeyboardEvent,type PointerEvent} from 'react';
 import {ArrowLeft,ArrowRight,Crosshair,Play,Pause,RotateCcw,Trophy} from 'lucide-react';
 import {useLanguage} from '@/context/LanguageContext';
+import {useArcadeSfx} from '@/context/ArcadeAudioContext';
+import {shooterCue} from '@/lib/arcade-cues';
 import {newShooter,shooterStep,positionShip,ARENA_W,ARENA_H,SHIP_Y,SHIP_W,SHOOTER_TICK_MS,type Shooter} from '@/lib/space-shooter';
 
 type Phase = 'ready'|'playing'|'paused'|'over';
@@ -18,6 +20,8 @@ function useShooter(active:boolean) {
  const [best,setBest]=useState(0);
  const board=useRef<HTMLDivElement>(null);
  const move=useRef(0), aim=useRef<number|null>(null), heldFire=useRef(false), queuedFire=useRef(false), drag=useRef<number|null>(null);
+ const play=useArcadeSfx('shooter'),previous=useRef(state);
+ useEffect(()=>{const before=previous.current;previous.current=state;if(active&&phase==='playing'){const cue=shooterCue(before,state);if(cue)play(cue);}},[state,phase,active,play]);
  const clear=useCallback(()=>{move.current=0;aim.current=null;heldFire.current=false;queuedFire.current=false;drag.current=null;},[]);
  useEffect(()=>{try{setBest(Math.max(0,Number(localStorage.getItem(storage))||0));}catch{}},[]);
  useEffect(()=>{
@@ -40,7 +44,7 @@ function useShooter(active:boolean) {
    return()=>window.clearInterval(interval);
  },[active,phase]);
  function reset(play=false){clear();setState(newShooter());setPhase(play?'playing':'ready');if(play)board.current?.focus({preventScroll:true});}
- function toggle(){if(phase==='playing'){clear();setPhase('paused');}else if(phase==='ready'||phase==='over')reset(true);else{setPhase('playing');board.current?.focus({preventScroll:true});}}
+ function toggle(){if(phase==='playing'){play('pause');clear();setPhase('paused');}else if(phase==='ready'||phase==='over'){play('start');reset(true);}else{play('resume');setPhase('playing');board.current?.focus({preventScroll:true});}}
  function direction(value:number){if(phase!=='playing')return;aim.current=null;move.current=value;setState(s=>positionShip(s,s.shipX+value*5));}
  function shoot(){if(phase==='playing'){queuedFire.current=true;heldFire.current=true;}}
  function keyDown(e:KeyboardEvent<HTMLDivElement>){
@@ -55,7 +59,7 @@ function useShooter(active:boolean) {
  function pointerDown(e:PointerEvent<SVGSVGElement>){if(phase!=='playing'||drag.current!==null)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);drag.current=e.pointerId;queuedFire.current=true;updateAim(e);}
  function pointerMove(e:PointerEvent<SVGSVGElement>){if(drag.current===e.pointerId)updateAim(e);}
  function pointerEnd(e:PointerEvent<SVGSVGElement>){if(drag.current===e.pointerId){drag.current=null;aim.current=null;}}
- return {state,phase,best,board,toggle,reset,direction,shoot,keyDown,keyUp,clear,pointerDown,pointerMove,pointerEnd,
+ return {state,phase,best,board,toggle,reset:()=>{play('resume');reset();},direction,shoot,keyDown,keyUp,clear,pointerDown,pointerMove,pointerEnd,
    releaseDirection:(value:number)=>{if(move.current===value)move.current=0;},releaseFire:()=>{heldFire.current=false;}};
 }
 
