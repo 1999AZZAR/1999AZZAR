@@ -32,7 +32,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-sm-body max-w-sm">
-              {t('heroDesc' as any)}
+              {t('heroDesc')}
             </p>
             <div className="flex gap-4 pt-2">
               <a href="https://github.com/1999azzar" target="_blank" rel="noopener noreferrer me" className="chip">
@@ -48,7 +48,7 @@ export default function Footer() {
           </div>
 
           <div className="col-span-1 md:col-span-3 lg:col-span-2 lg:col-start-7 space-y-5">
-            <p className="mono-meta">{t('footerNav' as any)}</p>
+            <p className="mono-meta">{t('footerNav')}</p>
             <div className="flex flex-col gap-2.5">
               {navItems.map((item) => (
                 <Link 
@@ -56,14 +56,14 @@ export default function Footer() {
                   href={item.href} 
                   className="font-body text-sm text-text hover:text-text-2 transition-colors w-fit"
                 >
-                  {t(item.labelKey as any)}
+                  {t(item.labelKey)}
                 </Link>
               ))}
             </div>
           </div>
 
           <div className="col-span-1 md:col-span-3 lg:col-span-2 space-y-5">
-            <p className="mono-meta">{t('footerConnect' as any)}</p>
+            <p className="mono-meta">{t('footerConnect')}</p>
             <div className="flex flex-col gap-2.5">
               <a href="mailto:azzar@glassgallery.my.id" className="font-body text-sm text-text hover:text-text-2 transition-colors w-fit">
                 Email

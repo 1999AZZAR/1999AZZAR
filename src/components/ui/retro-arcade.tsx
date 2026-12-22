@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent} from 'react';
+import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type RefObject} from 'react';
 import {ArrowLeft,ArrowRight,ArrowUp,ArrowDown,Play,Pause,RotateCcw,Trophy} from 'lucide-react';
 import {useLanguage} from '@/context/LanguageContext';
 import {newSnake,snakeStep,newPaddle,paddleStep,WIDTH,HEIGHT,COLS,ROWS,PADDLE_W,PADDLE_Y,brickWidth,brickHeight,type Direction,type Snake,type Paddle,type PaddleMode} from '@/lib/retro-arcade';
@@ -16,6 +16,31 @@ const arrows:Record<string,Direction>={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'
 const controls=[['left',ArrowLeft],['up',ArrowUp],['down',ArrowDown],['right',ArrowRight]] as const;
 type Phase='ready'|'playing'|'paused'|'over';
 
+type BoardProps={mode:RetroMode;state:Snake|Paddle;phase:Phase;id:boolean;board:RefObject<HTMLDivElement>;keyDown:(e:KeyboardEvent<HTMLDivElement>)=>void;keyUp:(e:KeyboardEvent<HTMLDivElement>)=>void;clear:()=>void;clearAim:()=>void;pointer:(e:PointerEvent<SVGSVGElement>)=>void;toggle:()=>void};
+function RetroBoard({mode,state,phase,id,board,keyDown,keyUp,clear,clearAim,pointer,toggle}:BoardProps){
+ const snake=mode==='snake',s=state as Snake,paddle=state as Paddle;
+ const overlay=id?{ready:'Siap bermain?',playing:'',paused:'Dijeda',over:state.won?'MENANG!':'GAME SELESAI'}:{ready:'Ready to play?',playing:'',paused:'Paused',over:state.won?'YOU WIN!':'GAME OVER'};
+ const actions=id?{ready:'Mulai',playing:'',paused:'Lanjut',over:'Main lagi'}:{ready:'Start',playing:'',paused:'Resume',over:'Play again'};
+ return <div className="retro-board" tabIndex={0} role="group" aria-label={id?'Arena game, tombol arah dan spasi':'Game arena, arrow keys and space'} ref={board} onKeyDown={keyDown} onKeyUp={keyUp} onBlur={clear} data-retro-phase={phase}>
+      <svg viewBox="0 0 320 240" aria-hidden="true" onPointerDown={e=>{if(!snake&&phase==='playing'){e.currentTarget.setPointerCapture(e.pointerId);pointer(e);}}} onPointerMove={e=>{if(e.pointerType==='mouse'||e.buttons)pointer(e);}} onPointerUp={clearAim} onPointerCancel={clearAim} className={snake?'':'retro-drag'}>
+       <defs><pattern id={'grid-'+mode} width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="currentColor" strokeOpacity=".13"/></pattern></defs>
+       <rect width="320" height="240" fill={'url(#grid-'+mode+')'}/>
+       {snake?<>{s.food&&<rect x={s.food.x*20+4} y={s.food.y*20+4} width="12" height="12" rx="2" className="retro-ball"/>}{s.body.map((p,i)=><rect key={i} x={p.x*(WIDTH/COLS)+2} y={p.y*(HEIGHT/ROWS)+2} width="16" height="16" rx="2" className={i===0?'retro-head':'retro-body'} />)}</>:<>
+       {mode==='breakout'?paddle.bricks.map((b,i)=>b.live&&<rect key={i} x={b.x} y={b.y} width={brickWidth} height={brickHeight} rx="2" className={'retro-brick retro-row-'+Math.floor(i/6)}/>):<><line x1="0" y1="120" x2="320" y2="120" stroke="currentColor" opacity=".35" strokeDasharray="5 6"/><rect x={paddle.opponent} y="12" width={PADDLE_W} height="7" rx="2" className="retro-body"/></>}
+       <rect x={paddle.x} y={PADDLE_Y} width={PADDLE_W} height="8" rx="2" className="retro-head"/><circle cx={paddle.ball.x} cy={paddle.ball.y} r="4" className="retro-ball"/>
+       </>}
+      </svg>
+      {phase!=='playing'&&<div className="retro-overlay"><span className="typewriter">{overlay[phase]}</span><button type="button" className="btn-primary !py-2 !px-4" onClick={toggle}><Play size={16}/>{actions[phase]}</button></div>}
+     </div>;
+}
+
+function RetroControls({snake,id,phase,direction,release}:{snake:boolean;id:boolean;phase:Phase;direction:(d:Direction)=>void;release:()=>void}){
+ const label=id?{left:'Kiri',right:'Kanan',up:'Atas',down:'Bawah'}:{left:'Left',right:'Right',up:'Up',down:'Down'};
+ return <div className="retro-controls" role="group" aria-label={id?'Tombol arah':'Direction controls'}>
+     {controls.filter(([d])=>snake||d==='left'||d==='right').map(([d,Icon])=><button type="button" className="arcade-control" key={d} disabled={phase!=='playing'} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);direction(d);}} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onClick={e=>{if(e.detail===0){direction(d);release();}}} aria-label={label[d]}><Icon size={22}/><span>{label[d]}</span></button>)}
+     </div>;
+}
+
 export default function RetroArcade({mode,active}:{mode:RetroMode;active:boolean}){
  const {language}=useLanguage(),id=language==='id';
  const [state,setState]=useState<Snake|Paddle>(()=>mode==='snake'?newSnake(()=>.4):newPaddle(mode,()=>.4));
@@ -24,7 +49,6 @@ export default function RetroArcade({mode,active}:{mode:RetroMode;active:boolean
  const board=useRef<HTMLDivElement>(null), desired=useRef<Direction>('right'), held=useRef(0), aim=useRef<number|null>(null);
  const storage='gg-arcade-best-v1-'+mode;
  const snake=mode==='snake', over=state.over, won=state.won;
- const label={left:id?'Kiri':'Left',right:id?'Kanan':'Right',up:id?'Atas':'Up',down:id?'Bawah':'Down'};
  useEffect(()=>{try{setBest(Math.max(0,Number(localStorage.getItem(storage))||0));}catch{}},[storage]);
  useEffect(()=>{
    if(state.score>best){setBest(state.score);try{localStorage.setItem(storage,String(state.score));}catch{}}
@@ -59,27 +83,15 @@ export default function RetroArcade({mode,active}:{mode:RetroMode;active:boolean
  }
  function keyUp(e:KeyboardEvent<HTMLDivElement>){if(arrows[e.key]||arrows[e.key.toLowerCase()])held.current=0;}
  function pointer(e:PointerEvent<SVGSVGElement>){if(snake||phase!=='playing')return;const r=e.currentTarget.getBoundingClientRect();aim.current=(e.clientX-r.left)/r.width*WIDTH;if(e.type==='pointerdown'){const x=Math.max(0,Math.min(WIDTH-PADDLE_W,aim.current-PADDLE_W/2));setState(prev=>({...prev,x} as Paddle));}}
- const paddle=state as Paddle,s=state as Snake;
+ const paddle=state as Paddle;
  return <section className="card-surface p-4 sm:p-6 md:p-8 space-y-4" aria-label={names[mode]} data-retro-mode={mode}>
    <header className="flex items-start justify-between gap-3"><div><span className="section-label">RETRO_0{mode==='snake'?1:mode==='breakout'?2:3}</span><h2 className="heading-md mt-2">{names[mode]}</h2></div><span className="stamp">{id?'MAIN GRATIS':'FREE PLAY'}</span></header>
    <p className="text-sm-body">{descriptions[mode][language]}</p>
    <div className="retro-layout">
     <div className="retro-console">
      <div className="retro-hud"><span>{id?'SKOR':'SCORE'} <b data-retro-score>{state.score}</b></span><span><Trophy size={12}/> {id?'REKOR':'BEST'} <b>{best}</b></span>{!snake&&<span>{id?'NYAWA':'LIVES'} <b>{paddle.lives}</b></span>}</div>
-     <div className="retro-board" tabIndex={0} role="group" aria-label={id?'Arena game, tombol arah dan spasi':'Game arena, arrow keys and space'} ref={board} onKeyDown={keyDown} onKeyUp={keyUp} onBlur={()=>{held.current=0;aim.current=null;}} data-retro-phase={phase}>
-      <svg viewBox="0 0 320 240" aria-hidden="true" onPointerDown={e=>{if(!snake&&phase==='playing'){e.currentTarget.setPointerCapture(e.pointerId);pointer(e);}}} onPointerMove={e=>{if(e.pointerType==='mouse'||e.buttons)pointer(e);}} onPointerUp={()=>{aim.current=null;}} onPointerCancel={()=>{aim.current=null;}} className={snake?'':'retro-drag'}>
-       <defs><pattern id={'grid-'+mode} width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="currentColor" strokeOpacity=".13"/></pattern></defs>
-       <rect width="320" height="240" fill={'url(#grid-'+mode+')'}/>
-       {snake?<>{s.food&&<rect x={s.food.x*20+4} y={s.food.y*20+4} width="12" height="12" rx="2" className="retro-ball"/>}{s.body.map((p,i)=><rect key={i} x={p.x*(WIDTH/COLS)+2} y={p.y*(HEIGHT/ROWS)+2} width="16" height="16" rx="2" className={i===0?'retro-head':'retro-body'} />)}</>:<>
-       {mode==='breakout'?paddle.bricks.map((b,i)=>b.live&&<rect key={i} x={b.x} y={b.y} width={brickWidth} height={brickHeight} rx="2" className={'retro-brick retro-row-'+Math.floor(i/6)}/>):<><line x1="0" y1="120" x2="320" y2="120" stroke="currentColor" opacity=".35" strokeDasharray="5 6"/><rect x={paddle.opponent} y="12" width={PADDLE_W} height="7" rx="2" className="retro-body"/></>}
-       <rect x={paddle.x} y={PADDLE_Y} width={PADDLE_W} height="8" rx="2" className="retro-head"/><circle cx={paddle.ball.x} cy={paddle.ball.y} r="4" className="retro-ball"/>
-       </>}
-      </svg>
-      {phase!=='playing'&&<div className="retro-overlay"><span className="typewriter">{phase==='over'?(won?(id?'MENANG!':'YOU WIN!'):(id?'GAME SELESAI':'GAME OVER')):phase==='paused'?(id?'Dijeda':'Paused'):(id?'Siap bermain?':'Ready to play?')}</span><button type="button" className="btn-primary !py-2 !px-4" onClick={toggle}><Play size={16}/>{phase==='ready'?(id?'Mulai':'Start'):phase==='paused'?(id?'Lanjut':'Resume'):(id?'Main lagi':'Play again')}</button></div>}
-     </div>
-     <div className="retro-controls" role="group" aria-label={id?'Tombol arah':'Direction controls'}>
-     {controls.filter(([d])=>snake||d==='left'||d==='right').map(([d,Icon])=><button type="button" className="arcade-control" key={d} disabled={phase!=='playing'} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);direction(d);}} onPointerUp={()=>{held.current=0;}} onPointerCancel={()=>{held.current=0;}} onLostPointerCapture={()=>{held.current=0;}} onClick={e=>{if(e.detail===0){direction(d);if(!snake)held.current=0;}}} aria-label={label[d]}><Icon size={22}/><span>{label[d]}</span></button>)}
-     </div>
+     <RetroBoard mode={mode} state={state} phase={phase} id={id} board={board} keyDown={keyDown} keyUp={keyUp} clear={()=>{held.current=0;aim.current=null;}} clearAim={()=>{aim.current=null;}} pointer={pointer} toggle={toggle}/>
+     <RetroControls snake={snake} id={id} phase={phase} direction={direction} release={()=>{held.current=0;}}/>
     </div>
     <aside className="retro-side"><span className="mono-meta">{id?'CARA MAIN':'HOW TO PLAY'}</span><p className="text-sm-body">{id?(snake?'Gunakan tombol arah atau WASD.':'Geser jari di arena, tahan tombol kiri/kanan, atau gunakan keyboard.'):(snake?'Use the direction buttons, arrow keys or WASD.':'Drag on the arena, hold left/right, or use the keyboard.')}</p><p className="typewriter text-xs">{id?'Spasi: mulai/jeda. Rekor tersimpan di perangkat ini.':'Space: start/pause. Best scores stay on this device.'}</p><div className="flex flex-wrap gap-2"><button type="button" className="btn-ghost !py-2 !px-3" disabled={phase==='ready'||phase==='over'} onClick={toggle}>{phase==='playing'?<Pause size={16}/>:<Play size={16}/>} {phase==='playing'?(id?'Jeda':'Pause'):(id?'Lanjut':'Resume')}</button><button className="btn-ghost !py-2 !px-3" type="button" onClick={()=>reset()}><RotateCcw size={16}/> {id?'Ulang':'Reset'}</button></div><p role="status" className="text-sm font-medium text-accent">{phase==='over'?(won?(id?'Ronde selesai!':'You won!'):(id?'Coba pecahkan rekormu.':'Try beating your best.')):!snake&&phase==='playing'?(id?'Ronde ':'Round ')+paddle.round:''}</p></aside>
    </div>
