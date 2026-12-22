@@ -1,0 +1,40 @@
+name: Portfolio interaction checks
+
+on:
+  pull_request:
+    paths:
+      - 'src/app/arcade/**'
+      - 'src/app/globals.css'
+      - 'src/app/layout.tsx'
+      - 'src/app/page.tsx'
+      - 'src/app/projects/page.tsx'
+      - 'src/components/ui/blotcat-companion.tsx'
+      - 'src/components/ui/engineering-arcade.tsx'
+      - 'src/lib/arcade.ts'
+      - 'tests/arcade*'
+      - '.github/workflows/portfolio-interactions.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node --experimental-strip-types --test tests/arcade.test.mjs
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/arcade-browser" --no-audit --no-fund --save-exact playwright@1.60.0
+      - name: Test actual production build
+        run: |
+          CHROMIUM_EXECUTABLE="$(command -v google-chrome)" PLAYWRIGHT_MODULE="$RUNNER_TEMP/arcade-browser/node_modules/playwright" node --experimental-strip-types tests/arcade-browser.mjs
