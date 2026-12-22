@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { Globe, Menu, X, ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import BlotcatLogo from '@/components/ui/blotcat-logo';
 
 const navItems = [
   { href: '/', labelKey: 'navHome' },
@@ -38,16 +39,16 @@ export default function Navbar() {
 
   const toggleLanguage = () => {
     const nextLang = language === 'en' ? 'id' : 'en';
-    setLanguage(nextLang as any);
+    setLanguage(nextLang);
   };
 
   return (
     <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-paper/80 backdrop-blur-xl border-b border-border' : 'bg-transparent'}`}>
       <div className="max-w-6xl mx-auto px-6 h-16 md:h-20 flex items-center justify-between gap-8">
         
-        <Link href="/" className="flex items-center gap-3 group shrink-0" onClick={() => setIsOpen(false)}>
-          <div className="w-9 h-9 rounded-md bg-accent text-paper flex items-center justify-center font-display font-semibold text-sm tracking-tight group-hover:scale-105 transition-transform">
-            AB
+        <Link href="/" aria-label={language === 'id' ? 'Azzar, beranda' : 'Azzar, home'} className="flex items-center gap-3 group shrink-0" onClick={() => setIsOpen(false)}>
+          <div className="w-9 h-9 rounded-md bg-accent flex items-center justify-center shrink-0">
+            <BlotcatLogo />
           </div>
           <span className="font-display font-semibold tracking-tight hidden sm:block text-sm">
             Azzar<span className="text-accent">.</span>
@@ -62,7 +63,7 @@ export default function Navbar() {
               aria-current={isActive(item.href) ? 'page' : undefined}
               className={`nav-link px-4 py-2 font-mono text-[0.7rem] uppercase tracking-[0.15em] rounded-md transition-colors ${isActive(item.href) ? 'nav-link-active' : 'text-text hover:text-accent'}`}
             >
-              {t(item.labelKey as any)}
+              {t(item.labelKey)}
             </Link>
           ))}
         </div>
@@ -77,7 +78,7 @@ export default function Navbar() {
           </button>
           
           <Link href="/contact" className="hidden md:flex btn-primary !py-2 !px-4 text-[0.65rem]">
-            {t('hireMe' as any)} <ArrowUpRight size={12} />
+            {t('hireMe')} <ArrowUpRight size={12} />
           </Link>
 
           <button 
@@ -111,7 +112,7 @@ export default function Navbar() {
                     aria-current={isActive(item.href) ? 'page' : undefined}
                     className={`flex items-center justify-between py-3 px-4 font-display text-lg font-medium rounded-md transition-colors ${isActive(item.href) ? 'text-accent' : 'text-text-2 hover:text-accent hover:bg-paper-3'}`}
                   >
-                    {t(item.labelKey as any)}
+                    {t(item.labelKey)}
                     <ArrowUpRight size={14} className="opacity-30" />
                   </Link>
                 </motion.div>

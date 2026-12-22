@@ -8,7 +8,6 @@ import BackToTop from '@/components/ui/back-to-top'
 import Script from 'next/script'
 import ScrollProgress from '@/components/ui/scroll-progress'
 import SEOJsonLd from '@/components/ui/seo-json-ld'
-import BlotcatCompanion from '@/components/ui/blotcat-companion'
 
 const display = Space_Grotesk({ 
   subsets: ['latin'],
@@ -127,7 +126,6 @@ export default function RootLayout({
             </main>
             <Footer />
             <BackToTop />
-            <BlotcatCompanion />
           </div>
         </LanguageProvider>
         

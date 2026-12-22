@@ -9,6 +9,8 @@ on:
       - 'src/app/page.tsx'
       - 'src/app/projects/page.tsx'
       - 'src/components/ui/blotcat-companion.tsx'
+      - 'src/components/ui/blotcat-logo.tsx'
+      - 'src/components/ui/navbar.tsx'
       - 'src/components/ui/engineering-arcade.tsx'
       - 'src/lib/arcade.ts'
       - 'tests/arcade*'
