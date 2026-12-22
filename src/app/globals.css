@@ -519,7 +519,7 @@
 .lab-progress { display:block; width:100%; height:6px; accent-color:var(--color-accent); }
 @media(max-width:639px) {
   .arcade-page { padding-top:5.25rem; padding-inline:.75rem; }
-  .arcade-board { max-width:17rem; margin-inline:auto; }
+  .arcade-board { width:100%; max-width:17rem; margin-inline:auto; }
   .lab-modes { gap:6px; }
   .lab-mode { flex-direction:column; align-items:center; text-align:center; min-height:82px; padding:.55rem .25rem; gap:.3rem; }
   .lab-mode strong { font-size:.7rem; }
@@ -527,5 +527,4 @@
   .arcade-playfield { display:flex; flex-direction:column; }
   .arcade-playfield > :first-child { order:-2; }
   .arcade-keypad { order:-1; padding:.4rem; margin-top:0; margin-bottom:.6rem; }
-  .arcade-board { width:100%; }
 }
