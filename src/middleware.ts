@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server'
 
 export function middleware(request: NextRequest) {
   const host = request.headers.get('host') || ''
-  if (host.includes('azzar.netlify.app')) {
+  if (host.toLowerCase().split(':')[0] === 'azzar.netlify.app') {
     const url = new URL(request.url)
     url.host = 'glassgallery.my.id'
     url.protocol = 'https:'

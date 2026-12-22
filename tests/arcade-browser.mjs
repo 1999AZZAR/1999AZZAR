@@ -34,6 +34,11 @@ try {
     if(n===59)throw Error('Local app not ready');
     await new Promise(resolve=>setTimeout(resolve,500));
   }
+  const canonical=await fetch(base+'/arcade',{headers:{host:'azzar.netlify.app'},redirect:'manual'});
+  assert.equal(canonical.status,301);
+  assert.equal(new URL(canonical.headers.get('location')).hostname,'glassgallery.my.id');
+  const preview=await fetch(base+'/arcade',{headers:{host:'deploy-preview-24--azzar.netlify.app'},redirect:'manual'});
+  assert.equal(preview.status,200);
   browser=await chromium.launch({headless:true,chromiumSandbox:true, executablePath:process.env.CHROMIUM_EXECUTABLE || undefined});
   const context=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
   await context.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
