@@ -9,6 +9,7 @@ const navItems = [
   { href: '/services', labelKey: 'navServices' },
   { href: '/blog', labelKey: 'navBlog' },
   { href: '/projects', labelKey: 'navPortfolio' },
+  { href: '/arcade', labelKey: 'navArcade' },
   { href: '/contact', labelKey: 'navContact' },
 ] as const;
 

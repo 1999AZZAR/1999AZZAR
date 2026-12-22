@@ -14,6 +14,7 @@ const navItems = [
   { href: '/services', labelKey: 'navServices' },
   { href: '/blog', labelKey: 'navBlog' },
   { href: '/projects', labelKey: 'navPortfolio' },
+  { href: '/arcade', labelKey: 'navArcade' },
   { href: '/contact', labelKey: 'navContact' },
 ] as const;
 
@@ -44,7 +45,7 @@ export default function Navbar() {
 
   return (
     <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-paper/80 backdrop-blur-xl border-b border-border' : 'bg-transparent'}`}>
-      <div className="max-w-6xl mx-auto px-6 h-16 md:h-20 flex items-center justify-between gap-8">
+      <div className="max-w-6xl mx-auto px-6 h-16 md:h-20 flex items-center justify-between gap-3 xl:gap-8">
         
         <Link href="/" aria-label={language === 'id' ? 'Azzar, beranda' : 'Azzar, home'} className="flex items-center gap-3 group shrink-0" onClick={() => setIsOpen(false)}>
           <div className="w-9 h-9 rounded-md bg-accent flex items-center justify-center shrink-0">
@@ -61,7 +62,7 @@ export default function Navbar() {
               key={item.href} 
               href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
-              className={`nav-link px-4 py-2 font-mono text-[0.7rem] uppercase tracking-[0.15em] rounded-md transition-colors ${isActive(item.href) ? 'nav-link-active' : 'text-text hover:text-accent'}`}
+              className={`nav-link px-2 xl:px-4 py-2 font-mono text-[0.7rem] uppercase tracking-[0.15em] rounded-md transition-colors ${isActive(item.href) ? 'nav-link-active' : 'text-text hover:text-accent'}`}
             >
               {t(item.labelKey)}
             </Link>
@@ -96,7 +97,7 @@ export default function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute top-16 left-0 right-0 bg-paper border-b border-border lg:hidden"
+            className="absolute top-16 left-0 right-0 bg-paper border-b border-border lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto"
           >
             <div className="p-6 space-y-1">
               {navItems.map((item, i) => (

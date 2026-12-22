@@ -535,3 +535,21 @@
 @media (prefers-reduced-motion:reduce) {
   .blotcat-eyes[data-blink] { transition:none; transform:none; }
 }
+
+/* Retro games reuse the archive paper/accent system. */
+.retro-layout{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+@media(min-width:850px){.retro-layout{grid-template-columns:minmax(0,1.45fr) minmax(0,.85fr);align-items:start}}
+.retro-console{min-width:0;max-width:36rem;width:100%;margin-inline:auto}
+.retro-hud{display:flex;justify-content:space-between;align-items:center;gap:.35rem;flex-wrap:wrap;padding:.65rem .75rem;font:600 .68rem var(--font-mono);background:var(--color-paper);border:1px solid var(--color-border);border-radius:var(--radius-md) var(--radius-md) 0 0}
+.retro-hud span{display:flex;align-items:center;gap:.4rem}.retro-hud b{color:var(--color-accent)}
+.retro-board{position:relative;width:100%;background:var(--color-paper-2);border:1px solid var(--color-border);border-top:0;border-radius:0 0 var(--radius-md) var(--radius-md);overflow:hidden;line-height:0;outline-offset:3px}
+.retro-board svg{display:block;width:100%;height:auto;aspect-ratio:4/3;color:var(--color-text-2)}
+.retro-drag{touch-action:none}.retro-head,.retro-ball{fill:var(--color-accent)}.retro-body{fill:var(--color-text-2);opacity:.8}.retro-brick{fill:var(--color-accent)}.retro-row-1{opacity:.8}.retro-row-2{opacity:.6}.retro-row-3{fill:var(--color-text-2)}
+.retro-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;line-height:1.4;background:color-mix(in srgb,var(--color-paper) 90%, transparent)}
+.retro-overlay .typewriter{font-weight:700;font-size:1rem;color:var(--color-text)}
+.retro-controls{display:flex;gap:6px;margin-block:.65rem;justify-content:center}.retro-controls .arcade-control{flex:1;max-width:9rem;touch-action:none}
+.retro-side{display:flex;flex-direction:column;gap:.85rem;border:1px solid var(--color-border);border-radius:var(--radius-md);padding:1rem;background:var(--color-paper)}
+@media(max-width:639px){.lab-mode:nth-child(n+4){min-height:57px;padding:.35rem .2rem;gap:.15rem}.lab-mode:nth-child(n+4) svg{width:16px;height:16px}.lab-mode:nth-child(n+4) small{font-size:.52rem}.retro-hud{font-size:.62rem;padding:.5rem}.retro-controls .arcade-control{min-height:50px}}
+
+.lab-autonext[hidden]{display:none}
+@media(max-width:639px){.retro-console{display:flex;flex-direction:column}.retro-hud{order:-2}.retro-controls{order:-1;margin-block:.35rem}.retro-board{border-top:1px solid var(--color-border);border-radius:var(--radius-md)}}
