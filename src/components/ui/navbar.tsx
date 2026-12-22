@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import { Globe, Menu, X, ArrowUpRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import BlotcatLogo from '@/components/ui/blotcat-logo';
 
 const navItems = [
   { href: '/', labelKey: 'navHome' },
@@ -45,9 +46,9 @@ export default function Navbar() {
     <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-paper/80 backdrop-blur-xl border-b border-border' : 'bg-transparent'}`}>
       <div className="max-w-6xl mx-auto px-6 h-16 md:h-20 flex items-center justify-between gap-8">
         
-        <Link href="/" className="flex items-center gap-3 group shrink-0" onClick={() => setIsOpen(false)}>
-          <div className="w-9 h-9 rounded-md bg-accent text-paper flex items-center justify-center font-display font-semibold text-sm tracking-tight group-hover:scale-105 transition-transform">
-            AB
+        <Link href="/" aria-label={language === 'id' ? 'Azzar, beranda' : 'Azzar, home'} className="flex items-center gap-3 group shrink-0" onClick={() => setIsOpen(false)}>
+          <div className="w-9 h-9 rounded-md bg-accent flex items-center justify-center shrink-0">
+            <BlotcatLogo />
           </div>
           <span className="font-display font-semibold tracking-tight hidden sm:block text-sm">
             Azzar<span className="text-accent">.</span>

@@ -464,24 +464,6 @@
 }
 
 
-/* Optional portfolio companion; the native cursor always remains visible. */
-.blotcat-toggle {
-  position: fixed; bottom: 1rem; left: 1rem; z-index: 40;
-  display: inline-flex; align-items: center; gap: .3rem;
-  background: var(--color-paper-3); color: var(--color-text);
-  border: 1px solid var(--color-border); border-radius: var(--radius-sm);
-  min-height: 32px; padding: .25rem .4rem;
-}
-.blotcat-follower {
-  position: fixed; top: 0; left: 0; z-index: 60;
-  opacity: 0; pointer-events: none; will-change: transform;
-  transition: opacity 120ms ease; contain: layout paint;
-}
-.blotcat-follower span { display: block; transition: transform 150ms var(--ease-out); }
-.blotcat-follower[data-hover="yes"] span { transform: rotate(-12deg) scale(1.12); }
-@media (prefers-reduced-motion: reduce), (pointer: coarse), (hover: none) {
-  .blotcat-follower, .blotcat-toggle { display: none !important; }
-}
 .arcade-board {
   display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 4px;
   max-width: 28rem; padding: 6px;
