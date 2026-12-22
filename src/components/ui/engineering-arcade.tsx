@@ -1,9 +1,10 @@
 'use client';
 
-import { useRef, useState, useEffect, type RefObject, type KeyboardEvent } from 'react';
+import { useRef, useState, useEffect, useCallback, type RefObject, type KeyboardEvent } from 'react';
 import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Bot, Check, Cpu, Database, Router, RotateCcw } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAutoAdvance } from '@/hooks/use-auto-advance';
+import { useArcadeSfx } from '@/context/ArcadeAudioContext';
 import { levels, createRoutingRound, newGame, moveGame, isComplete, locate, type Direction, type Game, type Level } from '@/lib/arcade';
 
 const labels = {
@@ -89,23 +90,32 @@ export default function EngineeringArcade({auto}:{auto:boolean}) {
   const [ready,setReady]=useState(false);
   const [game,setGame]=useState(()=>newGame(levels[0]));
   const boardRef=useRef<HTMLDivElement>(null);
+  const play=useArcadeSfx('routing');
+  const gameRef=useRef(game);
+  const commitGame=useCallback((value:Game)=>{gameRef.current=value;setGame(value);},[]);
   useEffect(()=>{
     const generated=createRoutingRound();
-    setSession(generated);setGame(newGame(generated[0]));setReady(true);
-  },[]);
+    setSession(generated);commitGame(newGame(generated[0]));setReady(true);
+  },[commitGame]);
   const level=session[index];
   const won=isComplete(level,game);
-  const move=(direction:Direction)=>{if(ready)setGame(previous=>moveGame(level,previous,direction));};
+  const move=(direction:Direction)=>{
+    if(!ready||won)return;
+    const previous=gameRef.current,nextGame=moveGame(level,previous,direction);
+    if(nextGame===previous){play('blocked');return;}
+    commitGame(nextGame);
+    play(isComplete(level,nextGame)?'win':nextGame.linked>previous.linked?'connect':'move');
+  };
   const next=()=>{
     const n=(index+1)%session.length;
     if(n===0){
       const generated=createRoutingRound();
-      setSession(generated);setGame(newGame(generated[0]));setRound(v=>v+1);
-    }else setGame(newGame(session[n]));
-    setIndex(n);boardRef.current?.focus();
+      setSession(generated);commitGame(newGame(generated[0]));setRound(v=>v+1);
+    }else commitGame(newGame(session[n]));
+    setIndex(n);play('start');boardRef.current?.focus();
   };
   const {remaining,cancel}=useAutoAdvance(auto&&won&&ready,3,next);
-  const reset=()=>{cancel();setGame(newGame(level));boardRef.current?.focus();};
+  const reset=()=>{cancel();commitGame(newGame(level));play('resume');boardRef.current?.focus();};
   const manualNext=()=>{cancel();next();};
   return <section className="card-surface p-4 sm:p-6 md:p-8 space-y-4" aria-labelledby="arcade-title" id="engineering-arcade" data-routing-ready={ready}>
     <div className="flex flex-wrap justify-between items-center gap-2">

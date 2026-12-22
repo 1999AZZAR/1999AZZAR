@@ -550,3 +550,6 @@
 /* Space Shooter: shared archive accent, distinct pixel projectiles and alien eyes. */
 .shooter-eye{fill:var(--color-paper-2)}
 .shooter-hostile{fill:var(--color-text-2)}
+
+.arcade-sfx-toggle{min-height:44px;white-space:nowrap;font-family:var(--font-mono)}
+.arcade-sfx-toggle[aria-pressed=true]{color:var(--color-accent)}

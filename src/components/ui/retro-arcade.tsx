@@ -3,6 +3,8 @@
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type RefObject} from 'react';
 import {ArrowLeft,ArrowRight,ArrowUp,ArrowDown,Play,Pause,RotateCcw,Trophy} from 'lucide-react';
 import {useLanguage} from '@/context/LanguageContext';
+import {useArcadeSfx} from '@/context/ArcadeAudioContext';
+import {snakeCue,paddleCue} from '@/lib/arcade-cues';
 import {newSnake,snakeStep,snakeTickMs,newPaddle,paddleStep,WIDTH,HEIGHT,COLS,ROWS,PADDLE_W,PADDLE_Y,brickWidth,brickHeight,type Direction,type Snake,type Paddle,type PaddleMode} from '@/lib/retro-arcade';
 
 export type RetroMode='snake'|PaddleMode;
@@ -70,6 +72,13 @@ function useRetroGame(mode:RetroMode,active:boolean){
  const storage='gg-arcade-best-v1-'+mode;
  const snake=mode==='snake', over=state.over;
  const tick=snake?snakeTickMs(state.score):20;
+ const play=useArcadeSfx(mode), previous=useRef(state);
+ useEffect(()=>{
+   const before=previous.current;previous.current=state;
+   if(!active||phase!=='playing')return;
+   const cue=mode==='snake'?snakeCue(before as Snake,state as Snake):paddleCue(mode,before as Paddle,state as Paddle);
+   if(cue)play(cue);
+ },[state,mode,phase,active,play]);
  useEffect(()=>{try{setBest(Math.max(0,Number(localStorage.getItem(storage))||0));}catch{}},[storage]);
  useEffect(()=>{
    if(state.score>best){setBest(state.score);try{localStorage.setItem(storage,String(state.score));}catch{}}
@@ -90,7 +99,7 @@ function useRetroGame(mode:RetroMode,active:boolean){
    setState(mode==='snake'?newSnake():newPaddle(mode));setPhase(play?'playing':'ready');
    if(play)board.current?.focus({preventScroll:true});
  }
- function toggle(){if(phase==='playing'){setPhase('paused');held.current=0;aim.current=null;}else if(phase==='ready'||phase==='over')reset(true);else{setPhase('playing');board.current?.focus({preventScroll:true});}}
+ function toggle(){if(phase==='playing'){play('pause');setPhase('paused');held.current=0;aim.current=null;}else if(phase==='ready'||phase==='over'){play('start');reset(true);}else{play('resume');setPhase('playing');board.current?.focus({preventScroll:true});}}
  const direction=makeDirection(snake,phase,desired,held,aim,setState);
  function keyDown(e:KeyboardEvent<HTMLDivElement>){
    if(e.target!==e.currentTarget)return;
@@ -100,7 +109,7 @@ function useRetroGame(mode:RetroMode,active:boolean){
  }
  function keyUp(e:KeyboardEvent<HTMLDivElement>){if(arrows[e.key]||arrows[e.key.toLowerCase()])held.current=0;}
  function pointer(e:PointerEvent<SVGSVGElement>){if(snake||phase!=='playing')return;const r=e.currentTarget.getBoundingClientRect();aim.current=(e.clientX-r.left)/r.width*WIDTH;if(e.type==='pointerdown'){const x=Math.max(0,Math.min(WIDTH-PADDLE_W,aim.current-PADDLE_W/2));setState(prev=>({...prev,x} as Paddle));}}
- return {state,phase,best,board,held,aim,toggle,reset,direction,keyDown,keyUp,pointer,snake};
+ return {state,phase,best,board,held,aim,toggle,reset:()=>{play('resume');reset();},direction,keyDown,keyUp,pointer,snake};
 }
 
 export default function RetroArcade({mode,active}:{mode:RetroMode;active:boolean}){

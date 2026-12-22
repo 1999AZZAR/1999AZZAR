@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { BookOpenCheck, Check, X, RotateCcw, ArrowRight } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAutoAdvance } from '@/hooks/use-auto-advance';
+import { useArcadeSfx } from '@/context/ArcadeAudioContext';
 import { engineeringQuestions, createQuizSession, quizSessionSize, type Question } from '@/lib/engineering-lab';
 
 const words={
@@ -23,6 +24,7 @@ function QuizResult({score,total,t,reset}:{score:number;total:number;t:typeof wo
 export default function EngineeringQuiz({auto}:{auto:boolean}) {
   const {language}=useLanguage();
   const t=words[language];
+  const play=useArcadeSfx('quiz');
   const [session,setSession]=useState<Question[]>(()=>engineeringQuestions.slice(0,quizSessionSize));
   const [index,setIndex]=useState(0);
   const [selected,setSelected]=useState<number|null>(null);
@@ -34,11 +36,11 @@ export default function EngineeringQuiz({auto}:{auto:boolean}) {
   const last=index===session.length-1;
   const answered=selected!==null;
   const correct=selected===question.correct;
-  const choose=(i:number)=>{if(answered||!ready)return;setSelected(i);if(i===question.correct)setScore(s=>s+1);};
-  const next=()=>{if(last){setFinished(true);return;}setIndex(i=>i+1);setSelected(null);};
+  const choose=(i:number)=>{if(answered||!ready)return;setSelected(i);if(i===question.correct){setScore(s=>s+1);play('correct');}else play('incorrect');};
+  const next=()=>{if(last){setFinished(true);play('win');return;}setIndex(i=>i+1);setSelected(null);play('move');};
   const {remaining,cancel}=useAutoAdvance(auto&&answered&&!finished&&ready,5,next);
   const manualNext=()=>{cancel();next();};
-  const reset=()=>{cancel();setSession(createQuizSession(session));setIndex(0);setSelected(null);setScore(0);setFinished(false);};
+  const reset=()=>{cancel();setSession(createQuizSession(session));setIndex(0);setSelected(null);setScore(0);setFinished(false);play('start');};
   return <section className="card-surface p-4 sm:p-6 md:p-8 space-y-5" aria-labelledby="quiz-title" data-quiz-ready={ready}>
     <div className="flex items-start justify-between gap-3"><div><span className="section-label"><BookOpenCheck size={15}/> KNOWLEDGE_CHECK</span><h2 id="quiz-title" className="heading-md mt-2">Engineering Quiz</h2></div><span className="stamp">{t.score} {score}/{session.length}</span></div>
     <p className="text-sm-body">{t.intro}</p>
