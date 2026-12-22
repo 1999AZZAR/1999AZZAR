@@ -125,6 +125,7 @@ try {
   await rightKey.waitFor();
   const keyBox=await rightKey.boundingBox();
   assert.ok(keyBox.width>=44 && keyBox.height>=44, 'touch keypad must be easy to tap');
+  console.log("Mobile keypad box",keyBox);
   assert.ok(keyBox.y+keyBox.height<=812, 'keypad should be visible in the first mobile viewport');
   await rightKey.tap();
   assert.match(await mp.locator('#arcade-status').innerText(),/1 moves/);

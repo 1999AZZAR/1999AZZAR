@@ -524,5 +524,8 @@
   .lab-mode { flex-direction:column; align-items:center; text-align:center; min-height:82px; padding:.55rem .25rem; gap:.3rem; }
   .lab-mode strong { font-size:.7rem; }
   .lab-mode small { font-size:.55rem; }
-  .arcade-keypad { padding:.4rem; }
+  .arcade-playfield { display:flex; flex-direction:column; }
+  .arcade-playfield > :first-child { order:-2; }
+  .arcade-keypad { order:-1; padding:.4rem; margin-top:0; margin-bottom:.6rem; }
+  .arcade-board { width:100%; }
 }
