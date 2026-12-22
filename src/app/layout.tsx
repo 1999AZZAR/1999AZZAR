@@ -112,8 +112,8 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://live-chat-widget.azzar.workers.dev" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://raw.githubusercontent.com" />
-        <link rel="icon" type="image/png" href="/logo.png" />
-        <link rel="apple-touch-icon" href="/logo.png" />
+        <link rel="icon" type="image/svg+xml" href="/blotcat.svg" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/blotcat-180.png" />
       </head>
       <body className={`${display.variable} ${body.variable} ${mono.variable} ${typewriter.variable} font-body antialiased`}>
         <ScrollProgress />

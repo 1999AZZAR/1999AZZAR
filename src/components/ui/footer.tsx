@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
+import { BlotcatMark } from '@/components/ui/blotcat-logo';
 
 const navItems = [
   { href: '/', labelKey: 'navHome' },
@@ -24,9 +25,7 @@ export default function Footer() {
           
           <div className="col-span-2 md:col-span-12 lg:col-span-5 space-y-6">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-md bg-accent text-paper flex items-center justify-center font-display font-semibold text-base">
-                AB
-              </div>
+              <BlotcatMark placement="footer" />
               <span className="font-display font-semibold tracking-tight text-sm">
                 Azzar<span className="text-accent">.</span>
               </span>

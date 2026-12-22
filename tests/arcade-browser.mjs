@@ -52,11 +52,23 @@ try {
   await context.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
   const page=await context.newPage();
   await page.goto(base);
-  const logo=page.locator('[data-blotcat-logo]');
-  const pupils=page.locator('[data-blotcat-pupils]');
+  const logo=page.locator('[data-brand-mark=navbar] [data-blotcat-logo]');
+  const pupils=page.locator('[data-brand-mark=navbar] [data-blotcat-pupils]');
   await logo.waitFor();
   assert.equal(await page.getByRole('link',{name:'Azzar, home'}).count(),1);
   const fixed=await logo.boundingBox();
+  assert.equal(await page.locator('[data-blotcat-logo]').count(),2,'same mascot in navbar and footer');
+  const foot=page.locator('footer [data-brand-mark=footer] [data-blotcat-logo]');
+  assert.equal(await foot.count(),1);
+  assert.equal(await page.locator('footer').getByText('AB',{exact:true}).count(),0);
+  assert.equal(await page.locator('footer').getByText('Azzar.',{exact:true}).count(),1);
+  assert.equal(await page.locator('head link[rel=icon]').getAttribute('href'),'/blotcat.svg');
+  assert.equal(await page.locator('head link[rel=apple-touch-icon]').getAttribute('href'),'/blotcat-180.png');
+  const svgIcon=await fetch(base+'/blotcat.svg');assert.equal(svgIcon.status,200);assert.match(await svgIcon.text(),/Blotcat/);
+  const pngIcon=await fetch(base+'/blotcat-180.png');assert.equal(pngIcon.status,200);const png=Buffer.from(await pngIcon.arrayBuffer());assert.equal(png.readUInt32BE(16),180);assert.equal(png.readUInt32BE(20),180);
+  for(const route of ['/about','/projects','/arcade','/services','/contact','/privacy','/terms']){
+    const res=await fetch(base+route);assert.equal(res.status,200);const doc=await res.text();assert.match(doc,/data-brand-mark="navbar"/);assert.match(doc,/data-brand-mark="footer"/);assert.doesNotMatch(doc,/>AB</);
+  }
   await page.mouse.move(800,400);
   await page.waitForFunction(()=>parseFloat(document.querySelector('[data-blotcat-pupils]').getAttribute('transform').match(/translate\(([-.\d]+)/)[1])>0);
   const east=await pupils.getAttribute('transform');
@@ -65,11 +77,18 @@ try {
   assert.notEqual(await pupils.getAttribute('transform'),east);
   assert.deepEqual(await logo.boundingBox(),fixed);
   assert.equal(await page.locator('.blotcat-follower, .blotcat-toggle').count(),0);
-  const eyes=page.locator('[data-blotcat-eyes]');
+  const eyes=page.locator('[data-brand-mark=navbar] [data-blotcat-eyes]');
   await eyes.waitFor();
   await page.waitForFunction(()=>document.querySelector('[data-blotcat-eyes]')?.getAttribute('data-blink')==='closed',{},{timeout:9000});
   await page.waitForFunction(()=>document.querySelector('[data-blotcat-eyes]')?.getAttribute('data-blink')==='open');
   assert.deepEqual(await logo.boundingBox(),fixed);
+  // Footer mascot is the same moving-eye SVG, not a second cursor or initials.
+  await foot.scrollIntoViewIfNeeded();const footerFixed=await foot.boundingBox();
+  await page.mouse.move(1000,footerFixed.y+12);
+  await page.waitForFunction(()=>parseFloat(document.querySelector('footer [data-blotcat-pupils]').getAttribute('transform').match(/translate\(([-.\d]+)/)[1])>0);
+  assert.deepEqual(await foot.boundingBox(),footerFixed);
+  await page.waitForFunction(()=>document.querySelector('footer [data-blotcat-eyes]')?.getAttribute('data-blink')==='closed',{},{timeout:9000});
+  await page.waitForFunction(()=>document.querySelector('footer [data-blotcat-eyes]')?.getAttribute('data-blink')==='open');
   await page.getByRole('link',{name:'Enter the lab'}).click();
   await page.waitForURL('**/arcade');
   await logo.waitFor();
@@ -149,7 +168,9 @@ try {
   await page.mouse.move(800,400);
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.equal(await pupils.getAttribute('transform'),'translate(0 0)');
-  assert.equal(await page.locator('[data-blotcat-eyes]').getAttribute('data-blink'),'open');
+  assert.equal(await page.locator('[data-brand-mark=navbar] [data-blotcat-eyes]').getAttribute('data-blink'),'open');
+  assert.equal(await page.locator('footer [data-blotcat-pupils]').getAttribute('transform'),'translate(0 0)');
+  assert.equal(await page.locator('footer [data-blotcat-eyes]').getAttribute('data-blink'),'open');
   const mobile=await browser.newContext({viewport:{width:375,height:812},deviceScaleFactor:2,isMobile:true,hasTouch:true});
   await mobile.route('**/*',route=>route.request().url().startsWith(base+'/')?route.continue():route.abort());
   const mp=await mobile.newPage();
@@ -174,12 +195,14 @@ try {
   await mp.locator('[data-quiz-choice="1"]').tap();
   assert.equal(await mp.locator('[data-answer="correct"]').count(),1);
   await mp.goto(base);
-  const mobileLogo=mp.locator('[data-blotcat-logo]');
-  const mobilePupils=mp.locator('[data-blotcat-pupils]');
+  const mobileLogo=mp.locator('[data-brand-mark=navbar] [data-blotcat-logo]');
+  const mobilePupils=mp.locator('[data-brand-mark=navbar] [data-blotcat-pupils]');
   await mobileLogo.waitFor();
   assert.equal(await mp.getByRole('link',{name:'Azzar, home'}).count(),1);
   const mobileWordmark=mp.getByRole('link',{name:'Azzar, home'}).getByText('Azzar.',{exact:true});
   assert.ok(await mobileWordmark.isVisible(),'mobile wordmark must stay visible');
+  assert.equal(await mp.locator('footer [data-brand-mark=footer] [data-blotcat-logo]').count(),1);
+  assert.equal(await mp.locator('footer').getByText('AB',{exact:true}).count(),0);
   await mp.setViewportSize({width:320,height:640});
   assert.ok(await mobileWordmark.isVisible(),'compact phone wordmark must stay visible');
   assert.equal(await mp.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
