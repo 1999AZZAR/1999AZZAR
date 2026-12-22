@@ -13,6 +13,8 @@ export function newSnake(random=Math.random):Snake{
  const body=[{x:5,y:6},{x:4,y:6},{x:3,y:6}];
  return {body,direction:'right',food:foodFor(body,random),score:0,over:false,won:false};
 }
+// Forgiving start; accelerate only as the player collects food.
+export function snakeTickMs(score:number):number {return Math.max(160,275-Math.floor(Math.max(0,score)/10)*8);}
 export function snakeStep(s:Snake,requested:Direction,random=Math.random):Snake{
  if(s.over)return s;
  const v=vectors[requested], old=vectors[s.direction];

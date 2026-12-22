@@ -3,7 +3,7 @@ import EngineeringLab from '@/components/ui/engineering-lab';
 
 export const metadata: Metadata = {
   title: 'Engineering Arcade',
-  description: 'Play six free browser games: Snake, Brick Breaker, Pong, network routing, binary signal decoding and an engineering quiz. Keyboard and touch, no account.',
+  description: 'Play six free browser games: Snake, Brick Breaker, Pong, network routing, Space Shooter and an engineering quiz. Keyboard and touch, no account.',
   alternates: {canonical:'/arcade'},
 };
 

@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { request } from 'node:http';
 import { levels, moveGame, newGame, isComplete } from '../src/lib/arcade.ts';
-import { signalChallenges, engineeringQuestions, quizSessionSize } from '../src/lib/engineering-lab.ts';
+import { engineeringQuestions, quizSessionSize } from '../src/lib/engineering-lab.ts';
 
 const require=createRequire(import.meta.url);
 const { chromium }=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -106,28 +106,32 @@ try {
   await page.getByRole('button',{name:'Right',exact:true}).click();
   await page.getByRole('button',{name:'Reset'}).click();
   assert.match(await page.locator('#arcade-status').innerText(),/0 moves/);
-  // Signal side-game: incorrect attempt, solve all six, and verify state survives mode switches.
-  await page.getByRole('button',{name:/Signal Decoder/}).click();
-  const signal=page.locator('#lab-signal');
-  await signal.locator('[data-signal-ready=true]').waitFor();
-  await signal.getByRole('button',{name:'Check signal'}).click();
-  await signal.locator('[data-signal-result="retry"]').waitFor();
-  for (let i=0;i<signalChallenges.length;i++){
-    const target=Number(await signal.locator('[data-signal-target]').innerText());
-    const width=await signal.locator('[data-bit-weight]').count();
-    for(let bit=0;bit<width;bit++){const weight=2**bit;if(target&weight)await signal.locator('[data-bit-weight="'+weight+'"]').click();}
-    assert.equal(await signal.locator('[data-signal-value]').innerText(),String(target));
-    await signal.getByRole('button',{name:'Check signal'}).click();
-    await signal.locator('[data-signal-result="correct"]').waitFor();
-    await signal.getByRole('button',{name:i===signalChallenges.length-1?'Play again':'Next challenge'}).click();
-  }
-  // Auto continuous signal: after a solved target, the next random target arrives without a click.
-  await page.getByRole('button',{name:'Auto-next: OFF',exact:true}).click();
-  const autoTarget=Number(await signal.locator('[data-signal-target]').innerText());
-  for(let bit=0;bit<4;bit++){const weight=2**bit;if(autoTarget&weight)await signal.locator('[data-bit-weight="'+weight+'"]').click();}
-  await signal.getByRole('button',{name:'Check signal'}).click();
-  await page.waitForFunction(old=>Number(document.querySelector('[data-signal-target]')?.textContent)!==old,autoTarget,{timeout:6000});
-  await page.getByRole('button',{name:'Auto-next: ON',exact:true}).click();
+  // Space Shooter replaces Signal Decoder, preserving six choices and no auto-next toggle.
+  assert.equal(await page.locator('.lab-mode').count(),6);
+  assert.equal(await page.getByRole('button',{name:/Signal Decoder/}).count(),0);
+  await page.getByRole('button',{name:/Space Shooter/}).click();
+  const shooter=page.locator('#lab-shooter');
+  assert.equal(await shooter.locator('[data-shooter-alien]').count(),21);
+  assert.equal(await page.locator('.lab-autonext').isVisible(),false);
+  await shooter.getByRole('button',{name:'Start',exact:true}).click();
+  await shooter.locator('[data-retro-phase=playing]').waitFor();
+  const shooterArena=shooter.getByRole('group',{name:'Space Shooter arena'});
+  const ship=shooter.locator('[data-shooter-ship]');
+  const oldShip=await ship.getAttribute('transform');
+  await shooterArena.press('ArrowRight');
+  assert.notEqual(await ship.getAttribute('transform'),oldShip);
+  await shooterArena.press('Space');
+  await shooter.locator('[data-shooter-shot]').first().waitFor();
+  await shooterArena.press('Escape');
+  await shooter.locator('[data-retro-phase=paused]').waitFor();
+  const pausedShip=await ship.getAttribute('transform');
+  await page.getByRole('button',{name:/Network Routing/}).click();
+  await page.getByRole('button',{name:/Space Shooter/}).click();
+  await shooter.locator('[data-retro-phase=paused]').waitFor();
+  assert.equal(await ship.getAttribute('transform'),pausedShip);
+  await shooter.getByRole('button',{name:'Reset',exact:true}).click();
+  await shooter.locator('[data-retro-phase=ready]').waitFor();
+  assert.equal(await shooter.locator('[data-shooter-score]').textContent(),'0');
   // Quiz uses nine unique randomly selected bank questions; option order is shuffled.
   await page.getByRole('button',{name:/Engineering Quiz/}).click();
   const quiz=page.locator('#lab-quiz');
@@ -186,10 +190,24 @@ try {
   await (openRight?rightKey:mp.getByRole('button',{name:'Down',exact:true})).tap();
   assert.match(await mp.locator('#arcade-status').innerText(),/1 moves/);
   assert.equal(await mp.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
-  await mp.getByRole('button',{name:/Signal Decoder/}).tap();
-  await mp.locator('[data-signal-ready=true]').waitFor();
-  await mp.locator('[data-bit-weight="1"]').tap();
-  assert.equal(await mp.locator('[data-signal-value]').innerText(),'1');
+  await mp.getByRole('button',{name:/Space Shooter/}).tap();
+  const mobileShooter=mp.locator('#lab-shooter');
+  await mobileShooter.getByRole('button',{name:'Start',exact:true}).tap();
+  await mobileShooter.locator('[data-retro-phase=playing]').waitFor();
+  const mobileShip=mobileShooter.locator('[data-shooter-ship]');
+  const mobileStart=await mobileShip.getAttribute('transform');
+  const left=mobileShooter.getByRole('button',{name:'Left',exact:true});
+  assert.ok((await left.boundingBox()).height>=44);
+  await left.tap();
+  assert.notEqual(await mobileShip.getAttribute('transform'),mobileStart);
+  await mobileShooter.getByRole('button',{name:'Fire',exact:true}).tap();
+  await mobileShooter.locator('[data-shooter-shot]').first().waitFor();
+  const beforeAim=await mobileShip.getAttribute('transform');
+  const spaceField=mobileShooter.locator('.retro-board svg');
+  const spaceBox=await spaceField.boundingBox();
+  await spaceField.tap({position:{x:spaceBox.width*0.8,y:spaceBox.height*0.8}});
+  assert.notEqual(await mobileShip.getAttribute('transform'),beforeAim);
+  assert.equal(await mp.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
   await mp.getByRole('button',{name:/Engineering Quiz/}).tap();
   await mp.locator('[data-quiz-ready=true]').waitFor();
   await mp.locator('[data-quiz-choice="1"]').tap();
@@ -213,10 +231,15 @@ try {
   assert.notEqual(await mobilePupils.getAttribute('transform'),'translate(0 0)');
   assert.deepEqual(await mobileLogo.boundingBox(),mobileFixed);
   assert.equal(await mp.locator('.blotcat-follower, .blotcat-toggle').count(),0);
+  await mp.goto(base+'/arcade#signal');
+  await mp.waitForURL('**/arcade#shooter');
+  await mp.locator('#lab-shooter').waitFor();
   await mp.goto(base+'/arcade#snake');
   const snake=mp.locator('#lab-snake');await snake.waitFor();
+  await mp.evaluate(()=>{const original=window.setInterval;window.__snakeTimers=[];window.setInterval=(fn,ms,...args)=>{window.__snakeTimers.push(ms);return original(fn,ms,...args)};});
   await snake.getByRole('button',{name:'Start',exact:true}).tap();
   await snake.locator('[data-retro-phase=playing]').waitFor();
+  await mp.waitForFunction(()=>window.__snakeTimers.includes(275));
   await snake.getByRole('button',{name:'Up',exact:true}).tap();
   await mp.getByRole('button',{name:/Brick Breaker/}).tap();
   await snake.locator('[data-retro-phase=paused]').waitFor({state:'attached'});
@@ -232,7 +255,7 @@ try {
   await page.goto(base+'/arcade#breakout');const desktopBreaker=page.locator('#lab-breakout');await desktopBreaker.getByRole('button',{name:'Start',exact:true}).click();
   const arena=desktopBreaker.getByRole('group',{name:'Game arena, arrow keys and space'});const dp=desktopBreaker.locator('svg rect.retro-head');const before=Number(await dp.getAttribute('x'));await arena.press('ArrowLeft');assert.ok(Number(await dp.getAttribute('x'))<before);await arena.press('Space');await desktopBreaker.locator('[data-retro-phase=paused]').waitFor();
   console.log('PASS: retro deep links, snake touch, paddle touch, pause on mode switch, desktop keyboard and compact layout.');
-  console.log('PASS: fixed desktop gaze and touch gaze, no second cursor, natural blink, randomized routing, immediate accessible keypad, reset, all 6 random binary challenges, 9-item quiz with auto-next, new deck, ID, reduced motion, touch and mobile layout.');
+  console.log('PASS: fixed desktop gaze and touch gaze, no second cursor, natural blink, randomized routing, immediate accessible keypad, reset, Space Shooter keyboard/touch, legacy hash, 9-item quiz with auto-next, new deck, ID, reduced motion, touch and mobile layout.');
 } finally {
   await browser?.close();
   child.kill('SIGTERM');

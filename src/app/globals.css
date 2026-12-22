@@ -500,13 +500,6 @@
 .arcade-control:disabled { opacity: .45; }
 .lab-readout { display:flex; flex-direction:column; gap: .4rem; border:1px solid var(--color-border); border-radius: var(--radius-md); padding: 1rem; background: var(--color-paper); min-width: 0; }
 .lab-readout strong { font: 500 clamp(2rem,7vw,3.5rem)/1 var(--font-display); color:var(--color-accent); }
-.lab-bit-row { display:grid; gap: 6px; width:100%; }
-.lab-bit { display:flex; flex-direction:column; align-items:center; justify-content:center; gap: .35rem; min-height: 82px; padding:.4rem .15rem; min-width:0; border:1px solid var(--color-border); border-radius:var(--radius-sm); background:var(--color-paper); }
-.lab-bit strong { font:600 clamp(1.35rem,5vw,2.3rem)/1 var(--font-display); color:var(--color-text-2); }
-.lab-bit small { font:500 .6rem var(--font-mono); }
-.lab-bit[aria-pressed=true] { border-color:var(--color-accent); background:var(--color-accent); color:var(--color-paper-3); }
-.lab-bit[aria-pressed=true] strong,.lab-bit[aria-pressed=true] .mono-meta { color:var(--color-paper-3); }
-.lab-bit:disabled { cursor:default; }
 .lab-feedback { display:flex; align-items:flex-start; gap:.6rem; border:1px solid var(--color-border); border-left:3px solid var(--color-accent); border-radius:var(--radius-sm); padding:.8rem; background:var(--color-paper); color:var(--color-text); }
 .lab-feedback[data-correct=true] { border-left-color: #39734d; }
 .lab-feedback[data-correct=true] svg { color:#39734d; }
@@ -553,3 +546,7 @@
 
 .lab-autonext[hidden]{display:none}
 @media(max-width:639px){.retro-console{display:flex;flex-direction:column}.retro-hud{order:-2}.retro-controls{order:-1;margin-block:.35rem}.retro-board{border-top:1px solid var(--color-border);border-radius:var(--radius-md)}}
+
+/* Space Shooter: shared archive accent, distinct pixel projectiles and alien eyes. */
+.shooter-eye{fill:var(--color-paper-2)}
+.shooter-hostile{fill:var(--color-text-2)}

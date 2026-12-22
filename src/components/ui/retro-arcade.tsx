@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState,type KeyboardEvent,type PointerEvent,type RefObject} from 'react';
 import {ArrowLeft,ArrowRight,ArrowUp,ArrowDown,Play,Pause,RotateCcw,Trophy} from 'lucide-react';
 import {useLanguage} from '@/context/LanguageContext';
-import {newSnake,snakeStep,newPaddle,paddleStep,WIDTH,HEIGHT,COLS,ROWS,PADDLE_W,PADDLE_Y,brickWidth,brickHeight,type Direction,type Snake,type Paddle,type PaddleMode} from '@/lib/retro-arcade';
+import {newSnake,snakeStep,snakeTickMs,newPaddle,paddleStep,WIDTH,HEIGHT,COLS,ROWS,PADDLE_W,PADDLE_Y,brickWidth,brickHeight,type Direction,type Snake,type Paddle,type PaddleMode} from '@/lib/retro-arcade';
 
 export type RetroMode='snake'|PaddleMode;
 const names={snake:'Pixel Snake',breakout:'Brick Breaker',pong:'Pocket Pong'};
@@ -47,8 +47,8 @@ function makeDirection(snake:boolean,phase:Phase,desired:InputRef<Direction>,hel
 }
 
 const sideLabels={
- en:{heading:'HOW TO PLAY',snake:'Use the direction buttons, arrow keys or WASD.',paddle:'Drag on the arena, hold left/right, or use the keyboard.',hint:'Space: start/pause. Best scores stay on this device.',pause:'Pause',resume:'Resume',reset:'Reset',won:'You won!',lost:'Try beating your best.',round:'Round '},
- id:{heading:'CARA MAIN',snake:'Gunakan tombol arah atau WASD.',paddle:'Geser jari di arena, tahan tombol kiri/kanan, atau gunakan keyboard.',hint:'Spasi: mulai/jeda. Rekor tersimpan di perangkat ini.',pause:'Jeda',resume:'Lanjut',reset:'Ulang',won:'Ronde selesai!',lost:'Coba pecahkan rekormu.',round:'Ronde '},
+ en:{heading:'HOW TO PLAY',snake:'Use the direction buttons, arrow keys or WASD. The pace starts gently and increases as you eat.',paddle:'Drag on the arena, hold left/right, or use the keyboard.',hint:'Space: start/pause. Best scores stay on this device.',pause:'Pause',resume:'Resume',reset:'Reset',won:'You won!',lost:'Try beating your best.',round:'Round '},
+ id:{heading:'CARA MAIN',snake:'Gunakan tombol arah atau WASD. Tempo awal santai, meningkat saat makan.',paddle:'Geser jari di arena, tahan tombol kiri/kanan, atau gunakan keyboard.',hint:'Spasi: mulai/jeda. Rekor tersimpan di perangkat ini.',pause:'Jeda',resume:'Lanjut',reset:'Ulang',won:'Ronde selesai!',lost:'Coba pecahkan rekormu.',round:'Ronde '},
 };
 function RetroSide({id,snake,phase,won,round,toggle,reset}:{id:boolean;snake:boolean;phase:Phase;won:boolean;round:number;toggle:()=>void;reset:()=>void}){
  const copy=sideLabels[id?'id':'en'];const playing=phase==='playing';
@@ -69,6 +69,7 @@ function useRetroGame(mode:RetroMode,active:boolean){
  const board=useRef<HTMLDivElement>(null), desired=useRef<Direction>('right'), held=useRef(0), aim=useRef<number|null>(null);
  const storage='gg-arcade-best-v1-'+mode;
  const snake=mode==='snake', over=state.over;
+ const tick=snake?snakeTickMs(state.score):20;
  useEffect(()=>{try{setBest(Math.max(0,Number(localStorage.getItem(storage))||0));}catch{}},[storage]);
  useEffect(()=>{
    if(state.score>best){setBest(state.score);try{localStorage.setItem(storage,String(state.score));}catch{}}
@@ -81,9 +82,9 @@ function useRetroGame(mode:RetroMode,active:boolean){
  },[active]);
  useEffect(()=>{
    if(!active||phase!=='playing')return;
-   const interval=window.setInterval(()=>setState(s=>mode==='snake'?snakeStep(s as Snake,desired.current):paddleStep(s as Paddle,held.current,aim.current)),snake?125:20);
+   const interval=window.setInterval(()=>setState(s=>mode==='snake'?snakeStep(s as Snake,desired.current):paddleStep(s as Paddle,held.current,aim.current)),tick);
    return()=>window.clearInterval(interval);
- },[active,phase,mode,snake]);
+ },[active,phase,mode,tick]);
  function reset(play=false){
    held.current=0;aim.current=null;desired.current='right';
    setState(mode==='snake'?newSnake():newPaddle(mode));setPhase(play?'playing':'ready');
