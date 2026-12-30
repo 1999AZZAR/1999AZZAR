@@ -418,7 +418,7 @@ export const translations = {
     "aboutOperationalAge": "Operational_Age",
     "aboutDays": "DAYS",
     "aboutStatusLabel": "Status",
-    "aboutDownloadCV": "VIEW CV & LETTERS",
+    "aboutDownloadCV": "VIEW CV & RESUME",
     "aboutPhotoPorto": "PHOTO_PORTFOLIO.PDF",
     "aboutTechStack": "TECH_STACK<span class='text-accent'>.</span>",
     "aboutCoreCompetencies": "Core Competencies",
