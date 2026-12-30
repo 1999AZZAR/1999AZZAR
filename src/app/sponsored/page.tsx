@@ -2,13 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { SponsoredManageBar, SponsoredManageEdit } from '@/components/ui/sponsored-manage';
-import { HUB_API_BASE, getSponsoredPosts } from '@/lib/sponsored';
+import { HUB_API_BASE, getSponsoredPosts, postLabel } from '@/lib/sponsored';
 
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: 'Sponsored posts',
-  description: 'Paid guest contributions published on glassgallery.my.id.',
+  title: 'Guest and sponsored posts',
+  description: 'Articles by guest authors on glassgallery.my.id. Paid posts are labelled sponsored.',
   alternates: { canonical: 'https://glassgallery.my.id/sponsored' },
 };
 
@@ -18,10 +18,10 @@ export default async function SponsoredIndexPage() {
   return (
     <div className="page-container section-spacing">
       <header className="space-y-4 mb-10 max-w-3xl">
-        <span className="section-label">Sponsored</span>
-        <h1 className="heading-lg">Guest contributions</h1>
+        <span className="section-label">Guest posts</span>
+        <h1 className="heading-lg">Guest and sponsored posts</h1>
         <p className="text-sm-body">
-          Paid articles from guest authors. They are labelled as sponsored and are not my own work.{' '}
+          Articles by guest authors. Paid ones are labelled sponsored, and none of them are my own work.{' '}
           <Link href="/write-for-us" className="text-accent hover:underline">
             Write for us
           </Link>
@@ -43,8 +43,18 @@ export default async function SponsoredIndexPage() {
                 className="card-surface p-7 flex flex-col justify-between min-h-[200px] h-full group"
               >
                 <div>
+                  {post.cover_url && post.cover_width && post.cover_height && (
+                    <img
+                      src={post.cover_url}
+                      width={post.cover_width}
+                      height={post.cover_height}
+                      alt=""
+                      loading="lazy"
+                      className="w-full h-auto border border-border mb-5"
+                    />
+                  )}
                   <div className="flex justify-between items-start mb-4">
-                    <span className="mono-meta text-accent">sponsored</span>
+                    <span className="mono-meta text-accent">{postLabel(post).toLowerCase()}</span>
                     <ArrowUpRight
                       size={16}
                       className="text-text/30 group-hover:text-accent transition-all"

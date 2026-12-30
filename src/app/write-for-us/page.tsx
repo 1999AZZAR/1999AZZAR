@@ -55,7 +55,7 @@ export default function WriteForUsPage() {
           <p className="text-body">
             Paid placements on <strong>glassgallery.my.id</strong>, published under{' '}
             <Link href="/sponsored" className="text-accent hover:underline">
-              Sponsored
+              Guest posts
             </Link>
             .
           </p>
