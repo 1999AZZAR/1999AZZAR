@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import SponsoredBody from '@/components/ui/sponsored-body';
-import { getSponsoredPost } from '@/lib/sponsored';
+import { SponsoredManageBar } from '@/components/ui/sponsored-manage';
+import { HUB_API_BASE, getSponsoredPost } from '@/lib/sponsored';
 
 export const revalidate = 300;
 
@@ -42,6 +43,10 @@ export default async function SponsoredPostPage({ params }: { params: Params }) 
     <main className="page-container section-spacing">
       <article className="max-w-3xl space-y-8">
         <header className="space-y-4">
+          <SponsoredManageBar hubBase={HUB_API_BASE} slug={post.slug} />
+          <Link href="/sponsored" className="mono-meta text-[0.6rem] hover:text-accent transition-colors block">
+            ← All sponsored posts
+          </Link>
           <span className="section-label">Sponsored</span>
           <h1 className="heading-lg">{post.title}</h1>
           <p className="mono-meta">
