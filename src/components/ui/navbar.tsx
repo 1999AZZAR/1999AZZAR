@@ -18,7 +18,8 @@ type NavLabel =
   | 'navContact'
   | 'navJournalEssays'
   | 'navSponsored'
-  | 'navWriteForUs';
+  | 'navWriteForUs'
+  | 'navPublications';
 
 type NavItem = { href: string; labelKey: NavLabel; children?: { href: string; labelKey: NavLabel }[] };
 
@@ -31,6 +32,7 @@ const navItems: NavItem[] = [
     labelKey: 'navBlog',
     children: [
       { href: '/blog', labelKey: 'navJournalEssays' },
+      { href: '/publications', labelKey: 'navPublications' },
       { href: '/sponsored', labelKey: 'navSponsored' },
       { href: '/write-for-us', labelKey: 'navWriteForUs' },
     ],

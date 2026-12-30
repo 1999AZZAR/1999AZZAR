@@ -1,0 +1,103 @@
+import type { Metadata } from 'next';
+import { ArrowUpRight, FileText } from 'lucide-react';
+import { PublicationManageEdit, PublicationsManageBar } from '@/components/ui/sponsored-manage';
+import { HUB_API_BASE } from '@/lib/sponsored';
+import { getPublications, publicationCitation, publicationLink, publicationPdf } from '@/lib/publications';
+
+export const revalidate = 300;
+
+const APEX_BASE = 'https://glassgallery.my.id';
+
+export const metadata: Metadata = {
+  title: 'Publications — Azzar Budiyanto',
+  description: 'Peer-reviewed journal articles and papers co-authored by Azzar Budiyanto.',
+  alternates: { canonical: `${APEX_BASE}/publications` },
+};
+
+function formatDate(value: string | null): string {
+  if (!value) return '';
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isNaN(date.getTime())
+    ? ''
+    : date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+}
+
+export default async function PublicationsPage() {
+  const publications = await getPublications();
+
+  const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': publications.map((p) => ({
+      '@type': 'ScholarlyArticle',
+      headline: p.title,
+      author: p.authors
+        .split(',')
+        .map((name) => name.trim())
+        .filter(Boolean)
+        .map((name) => ({ '@type': 'Person', name })),
+      isPartOf: p.venue ? { '@type': 'Periodical', name: p.venue } : undefined,
+      datePublished: p.published_on || (p.year ? String(p.year) : undefined),
+      url: publicationLink(p) || undefined,
+    })),
+  }).replace(/</g, '\\u003c');
+
+  return (
+    <main className="page-container section-spacing">
+      {publications.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />}
+      <header className="space-y-4 mb-10 max-w-3xl">
+        <span className="section-label">Journal</span>
+        <h1 className="heading-lg">Publications</h1>
+        <p className="text-sm-body">Peer-reviewed articles and papers I have co-authored.</p>
+        <PublicationsManageBar hubBase={HUB_API_BASE} />
+      </header>
+
+      {publications.length === 0 ? (
+        <div className="card-surface p-12 text-center">
+          <p className="text-sm-body text-text/50">No publications listed yet.</p>
+        </div>
+      ) : (
+        <ol className="space-y-5 max-w-3xl">
+          {publications.map((p) => {
+            const link = publicationLink(p);
+            const pdf = publicationPdf(p);
+            const published = formatDate(p.published_on);
+            return (
+              <li key={p.id} className="card-surface p-7 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="mono-meta text-accent">{p.venue || 'Publication'}</span>
+                  {published && <span className="mono-meta text-[0.55rem]">{published}</span>}
+                </div>
+                <h2 className="heading-md !text-base">
+                  {link ? (
+                    <a href={link} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">
+                      {p.title}
+                    </a>
+                  ) : (
+                    p.title
+                  )}
+                </h2>
+                {p.authors && <p className="text-sm-body text-text/70">{p.authors}</p>}
+                {publicationCitation(p) && <p className="mono-meta text-[0.6rem]">{publicationCitation(p)}</p>}
+                <div className="flex flex-wrap items-center gap-2 pt-2">
+                  {link && (
+                    <a href={link} target="_blank" rel="noopener noreferrer" className="chip inline-flex items-center gap-1">
+                      {p.doi ? `DOI ${p.doi}` : 'Article page'} <ArrowUpRight size={12} />
+                    </a>
+                  )}
+                  {pdf && (
+                    <a href={pdf} target="_blank" rel="noopener noreferrer" className="chip inline-flex items-center gap-1">
+                      <FileText size={12} /> PDF
+                    </a>
+                  )}
+                  <span className="ml-auto">
+                    <PublicationManageEdit hubBase={HUB_API_BASE} id={p.id} />
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </main>
+  );
+}

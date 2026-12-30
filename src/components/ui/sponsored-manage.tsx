@@ -93,3 +93,34 @@ export function SponsoredManageEdit({ hubBase, slug }: { hubBase: string; slug: 
     </a>
   );
 }
+
+export function PublicationsManageBar({ hubBase }: { hubBase: string }) {
+  const [on, setOn] = useManageMode();
+  if (!on) return null;
+
+  const hub = `${hubBase}/publications`;
+  return (
+    <div className="flex flex-wrap items-center gap-2 p-3 rounded-lg border border-dashed border-accent/50 bg-paper/60">
+      <span className="mono-meta text-[0.55rem] text-accent mr-1">Manage</span>
+      <a href={`${hub}?new=1`} target="_blank" rel="noopener noreferrer" className={pill}>
+        + New in hub ↗
+      </a>
+      <a href={hub} target="_blank" rel="noopener noreferrer" className={pill}>
+        All publications ↗
+      </a>
+      <button type="button" onClick={() => setOn(false)} className={`${pill} ml-auto`}>
+        Hide
+      </button>
+    </div>
+  );
+}
+
+export function PublicationManageEdit({ hubBase, id }: { hubBase: string; id: number }) {
+  const [on] = useManageMode();
+  if (!on) return null;
+  return (
+    <a href={`${hubBase}/publications?edit=${id}`} target="_blank" rel="noopener noreferrer" className={pill}>
+      Edit ↗
+    </a>
+  );
+}
