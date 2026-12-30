@@ -943,7 +943,7 @@ export const translations = {
     "aboutOperationalAge": "Usia_Operasional",
     "aboutDays": "HARI",
     "aboutStatusLabel": "Status",
-    "aboutDownloadCV": "BUKA CV & SURAT",
+    "aboutDownloadCV": "BUKA CV & RESUME",
     "aboutPhotoPorto": "PORTOFOLIO_FOTO.PDF",
     "aboutTechStack": "STACK_TEKNOLOGI<span class='text-accent'>.</span>",
     "aboutCoreCompetencies": "Kompetensi Inti",
