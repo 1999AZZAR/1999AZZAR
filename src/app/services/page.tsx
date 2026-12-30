@@ -51,7 +51,7 @@ export default function ServicesPage() {
   ];
 
   return (
-    <main className="page-container">
+    <div className="page-container">
       {/* HEADER */}
       <motion.section initial="hidden" animate="visible" variants={fadeUp} className="section-spacing border-b border-border pb-16 md:pb-20">
         <div className="flex items-center gap-2.5 mb-6">
@@ -112,6 +112,6 @@ export default function ServicesPage() {
           {t('servicesEstablishConnection' as any)} <ArrowUpRight size={14} />
         </Link>
       </motion.section>
-    </main>
+    </div>
   );
 }

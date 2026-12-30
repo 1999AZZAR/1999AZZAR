@@ -40,7 +40,7 @@ export default async function SponsoredPostPage({ params }: { params: Params }) 
   const published = formatDate(post.published_at);
 
   return (
-    <main className="page-container section-spacing">
+    <div className="page-container section-spacing">
       <article className="max-w-3xl space-y-8">
         <header className="space-y-4">
           <SponsoredManageBar hubBase={HUB_API_BASE} slug={post.slug} />
@@ -66,6 +66,6 @@ export default async function SponsoredPostPage({ params }: { params: Params }) 
           </Link>
         </footer>
       </article>
-    </main>
+    </div>
   );
 }

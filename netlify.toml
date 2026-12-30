@@ -25,7 +25,27 @@
   force = true
 
 [[redirects]]
+  from = "/porto"
+  to = "/projects"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/login"
   to = "/"
   status = 301
   force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Content-Type-Options = "nosniff"
+    Strict-Transport-Security = "max-age=31536000"
+
+[[headers]]
+  for = "/cv/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

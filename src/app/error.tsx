@@ -12,7 +12,7 @@ export default function Error({
 }) {
   const { t } = useLanguage();
   return (
-    <main className="page-container">
+    <div className="page-container">
       <section className="section-spacing">
         <div className="flex items-center gap-2.5 mb-6">
           <TriangleAlert size={16} className="text-accent" strokeWidth={1.5} />
@@ -39,6 +39,6 @@ export default function Error({
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

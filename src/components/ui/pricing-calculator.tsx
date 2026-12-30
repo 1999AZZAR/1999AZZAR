@@ -129,8 +129,9 @@ export default function PricingCalculator() {
       <div className="space-y-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="text-[0.55rem] font-mono uppercase tracking-wider text-accent/70 block mb-2">{t('calcHoursLabel' as any)}</label>
+            <label htmlFor="calc-hours" className="text-[0.55rem] font-mono uppercase tracking-wider text-accent/70 block mb-2">{t('calcHoursLabel' as any)}</label>
             <input 
+              id="calc-hours"
               type="number" 
               min="0"
               value={hours || ''} 
@@ -140,10 +141,12 @@ export default function PricingCalculator() {
             />
           </div>
           <div>
-            <label className="text-[0.55rem] font-mono uppercase tracking-wider text-accent/70 block mb-2">{t('calcCurrencyLabel' as any)}</label>
-            <div className="grid grid-cols-4 gap-1.5">
+            <span id="calc-currency-label" className="text-[0.55rem] font-mono uppercase tracking-wider text-accent/70 block mb-2">{t('calcCurrencyLabel' as any)}</span>
+            <div className="grid grid-cols-4 gap-1.5" role="group" aria-labelledby="calc-currency-label">
               {(['USD', 'IDR', 'EUR', 'GBP'] as const).map((cur) => (
                 <button key={cur}
+                  type="button"
+                  aria-pressed={currency === cur}
                   onClick={() => setCurrency(cur)}
                   className={`py-2 rounded-sm text-[0.65rem] font-mono font-medium transition-all ${currency === cur ? 'bg-text text-paper' : 'bg-paper-3 text-text hover:text-text-2 border border-border'}`}
                 >
@@ -155,8 +158,9 @@ export default function PricingCalculator() {
         </div>
 
         <div>
-            <label className="text-[0.55rem] font-mono uppercase tracking-wider text-accent/70 block mb-2">{t('calcProjectBriefLabel' as any)}</label>
+            <label htmlFor="calc-brief" className="text-[0.55rem] font-mono uppercase tracking-wider text-accent/70 block mb-2">{t('calcProjectBriefLabel' as any)}</label>
             <textarea 
+              id="calc-brief"
               value={projectDescription}
               onChange={(e) => setProjectDescription(e.target.value)}
               placeholder={t('pricingProjectDescriptionPlaceholder' as any)}
@@ -166,8 +170,9 @@ export default function PricingCalculator() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="text-[0.55rem] font-mono uppercase tracking-wider text-accent/70 block mb-2">{t('calcPlanLabel' as any)}</label>
+            <label htmlFor="calc-plan" className="text-[0.55rem] font-mono uppercase tracking-wider text-accent/70 block mb-2">{t('calcPlanLabel' as any)}</label>
             <select 
+              id="calc-plan"
               value={paymentPlan}
               onChange={(e) => setPaymentPlan(e.target.value)}
               className="input-field appearance-none cursor-pointer text-sm"

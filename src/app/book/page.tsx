@@ -367,7 +367,7 @@ export default function BookPage() {
   }
 
   return (
-    <main className="page-container section-spacing">
+    <div className="page-container section-spacing">
       <motion.section initial="hidden" animate="visible" variants={fadeUp} className="max-w-3xl">
         <span className="section-label">{copy.eyebrow}</span>
         <h1 className="heading-xl mt-4">{copy.title}</h1>
@@ -599,6 +599,6 @@ export default function BookPage() {
           </form>
         </section>
       )}
-    </main>
+    </div>
   );
 }

@@ -553,3 +553,33 @@
 
 .arcade-sfx-toggle{min-height:44px;white-space:nowrap;font-family:var(--font-mono)}
 .arcade-sfx-toggle[aria-pressed=true]{color:var(--color-accent)}
+
+@layer base {
+  /* Links inside running text need more than colour to stand out (WCAG 1.4.1). */
+  p a:not([class*="btn"]),
+  li a:not([class*="btn"]):where(.text-body *, .text-sm-body *) {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    background: var(--color-text);
+    color: var(--color-paper);
+    font-family: var(--font-mono), monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: top 0.15s ease;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+}

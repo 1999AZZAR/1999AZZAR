@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import BlogHeader from '@/components/ui/blog-header';
 import BlogFooter from '@/components/ui/blog-footer';
 import { PostGridSkeleton } from '@/components/ui/skeletons';
+import { OG_IMAGE } from '@/lib/page-meta';
 
 export const revalidate = 3600;
 export const dynamic = 'force-dynamic';
@@ -12,6 +13,30 @@ export const dynamic = 'force-dynamic';
 const WP_FEED = 'https://wp.glassgallery.my.id/feed/';
 const WP_BASE = 'https://wp.glassgallery.my.id';
 const APEX_BASE = 'https://glassgallery.my.id';
+
+const ENTITY_MAP: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', hellip: '…', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”' };
+
+function decodeEntities(input: string): string {
+  return input
+    .replace(/^<!\[CDATA\[|\]\]>$/g, '')
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => safeCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => safeCodePoint(parseInt(dec, 10)))
+    .replace(/&([a-z]+);/gi, (m, name) => ENTITY_MAP[name.toLowerCase()] ?? m);
+}
+
+function safeCodePoint(code: number): string {
+  return Number.isInteger(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+}
+
+async function getArchiveTotal(): Promise<number | null> {
+  try {
+    const res = await fetch(`${WP_BASE}/wp-json/wp/v2/posts?per_page=1&_fields=id`, { next: { revalidate: 3600 } });
+    const total = Number(res.headers.get('x-wp-total'));
+    return Number.isFinite(total) && total > 0 ? total : null;
+  } catch {
+    return null;
+  }
+}
 
 type Post = {
   title: string;
@@ -38,10 +63,10 @@ async function getBlogPosts(): Promise<Post[]> {
       const pubDate = get('pubDate');
       const content = get('content:encoded') || get('description');
       items.push({
-        title: title || 'Untitled',
-        link: link || '#',
+        title: decodeEntities(title) || 'Untitled',
+        link: decodeEntities(link) || '#',
         pubDate,
-        contentSnippet: content.replace(/<[^>]*>/g, '').substring(0, 200),
+        contentSnippet: decodeEntities(decodeEntities(content).replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim().substring(0, 200),
       });
     }
     return items;
@@ -52,8 +77,8 @@ async function getBlogPosts(): Promise<Post[]> {
 }
 
 export function generateMetadata(): Metadata {
-  const title = 'Blog — Wong Edan\'s by Azzar | IoT, Infrastructure & Engineering';
-  const description = 'Essays on infrastructure, IoT, networking, and the messy edges between bits and atoms. Written by Azzar Budiyanto on Wong Edan\'s.';
+  const title = 'Articles — Wong Edan\'s | IoT, Infrastructure & Engineering';
+  const description = 'Tech news and notes on IoT, infrastructure and engineering from Wong Edan\'s, produced by Mema, the automated writing pipeline Azzar Budiyanto built and runs.';
   return {
     title,
     description,
@@ -72,12 +97,14 @@ export function generateMetadata(): Metadata {
       title,
       description,
       locale: 'en_US',
+      images: [OG_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
       creator: '@siapa_hayosiapa',
+      images: [OG_IMAGE.url],
     },
     robots: {
       index: true,
@@ -92,8 +119,8 @@ function buildItemListJsonLd(posts: Post[]): string {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     '@id': `${APEX_BASE}/blog#itemlist`,
-    name: 'Wong Edan\'s — Essays by Azzar Budiyanto',
-    description: 'Curated index of long-form articles on infrastructure, IoT, and engineering.',
+    name: 'Wong Edan\'s — latest articles',
+    description: 'Latest articles from Wong Edan\'s on infrastructure, IoT and engineering.',
     url: `${APEX_BASE}/blog`,
     numberOfItems: posts.length,
     itemListElement: posts.map((p, i) => ({
@@ -136,12 +163,12 @@ export default async function BlogPage({
   const { page: pageParam } = await searchParams;
   const page = Math.max(1, parseInt(pageParam ?? '1', 10) || 1);
   return (
-    <main className="page-container">
+    <div className="page-container">
       <BlogHeader />
 
       <p className="text-sm-body mb-10 max-w-2xl">
-        Excerpts of long-form essays by{' '}
-        <Link href="/about" className="text-accent hover:underline">Azzar Budiyanto</Link>.
+        Tech news and notes, written by Mema, the automated writing pipeline that{' '}
+        <Link href="/about" className="text-accent hover:underline">Azzar Budiyanto</Link> built and runs.
         Full articles on{' '}
         <a href={WP_BASE} target="_blank" rel="noopener noreferrer me" className="text-accent hover:underline">
           Wong Edan&apos;s ↗
@@ -151,12 +178,12 @@ export default async function BlogPage({
       <Suspense fallback={<PostGridSkeleton count={6} />}>
         <BlogPosts page={page} />
       </Suspense>
-    </main>
+    </div>
   );
 }
 
 async function BlogPosts({ page }: { page: number }) {
-  const posts = await getBlogPosts();
+  const [posts, archiveTotal] = await Promise.all([getBlogPosts(), getArchiveTotal()]);
   const itemListJsonLd = buildItemListJsonLd(posts);
   const personJsonLd = buildBlogPersonJsonLd();
   const totalPages = Math.max(1, Math.ceil(posts.length / BLOG_PAGE_SIZE));
@@ -204,7 +231,7 @@ async function BlogPosts({ page }: { page: number }) {
         </div>
       )}
 
-      <BlogFooter feed={WP_FEED} base={WP_BASE} total={posts.length} totalPages={totalPages} safePage={safePage} />
+      <BlogFooter feed={WP_FEED} base={WP_BASE} total={posts.length} archiveTotal={archiveTotal} totalPages={totalPages} safePage={safePage} />
     </>
   );
 }

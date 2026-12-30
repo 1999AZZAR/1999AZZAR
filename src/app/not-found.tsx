@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main className="page-container">
+    <div className="page-container">
       <NotFoundContent />
-    </main>
+    </div>
   );
 }

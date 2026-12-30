@@ -9,7 +9,7 @@ export const revalidate = 300;
 const APEX_BASE = 'https://glassgallery.my.id';
 
 export const metadata: Metadata = {
-  title: 'Publications — Azzar Budiyanto',
+  title: 'Publications',
   description: 'Peer-reviewed journal articles and papers co-authored by Azzar Budiyanto.',
   alternates: { canonical: `${APEX_BASE}/publications` },
 };
@@ -42,7 +42,7 @@ export default async function PublicationsPage() {
   }).replace(/</g, '\\u003c');
 
   return (
-    <main className="page-container section-spacing">
+    <div className="page-container section-spacing">
       {publications.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />}
       <header className="space-y-4 mb-10 max-w-3xl">
         <span className="section-label">Journal</span>
@@ -98,6 +98,6 @@ export default async function PublicationsPage() {
           })}
         </ol>
       )}
-    </main>
+    </div>
   );
 }

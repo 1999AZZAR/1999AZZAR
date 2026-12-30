@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Release Readiness Panel for Jira: Support — Azzar Budiyanto',
+  title: 'Release Readiness Panel for Jira: Support',
   description:
     'How to install, set up and troubleshoot the Release Readiness Panel for Jira, and how to get help.',
   alternates: { canonical: 'https://glassgallery.my.id/apps/release-readiness/support' },
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function ReleaseReadinessSupportPage() {
   return (
-    <main className="page-container section-spacing">
+    <div className="page-container section-spacing">
       <article className="max-w-3xl space-y-8">
         <header className="space-y-4">
           <span className="section-label">Release Readiness Panel for Jira</span>
@@ -111,6 +111,6 @@ export default function ReleaseReadinessSupportPage() {
           </p>
         </section>
       </article>
-    </main>
+    </div>
   );
 }

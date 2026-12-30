@@ -58,13 +58,6 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-  alternates: {
-    canonical: '/',
-    languages: {
-      'en-US': '/en',
-      'id-ID': '/id',
-    },
-  },
   openGraph: {
     type: 'profile',
     locale: 'en_US',
@@ -73,10 +66,10 @@ export const metadata: Metadata = {
     description: 'IoT engineer & full-stack developer. Embedded systems, Arduino, Python, web technologies. Available for freelance projects.',
     siteName: 'Azzar Budiyanto Portfolio',
     images: [{
-      url: 'https://raw.githubusercontent.com/1999AZZAR/1999AZZAR/readme/public/azzar.png',
+      url: '/og-image.jpg',
       width: 1200,
       height: 630,
-      alt: 'Azzar Budiyanto - Engineer',
+      alt: 'Azzar Budiyanto, IoT and full-stack engineer',
     }],
   },
   twitter: {
@@ -84,7 +77,7 @@ export const metadata: Metadata = {
     title: 'Azzar Budiyanto | IoT & Full-Stack Engineer',
     description: 'IoT engineer & full-stack developer. Embedded systems, Arduino, Python, web technologies.',
     creator: '@siapa_hayosiapa',
-    images: ['https://raw.githubusercontent.com/1999AZZAR/1999AZZAR/readme/public/azzar.png'],
+    images: ['/og-image.jpg'],
   },
   other: {
     'contact': 'azzar@glassgallery.my.id',
@@ -111,7 +104,6 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
         <link rel="dns-prefetch" href="https://live-chat-widget.azzar.workers.dev" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://raw.githubusercontent.com" />
         <link rel="icon" type="image/svg+xml" href="/blotcat.svg" />
         <link rel="apple-touch-icon" sizes="180x180" href="/blotcat-180.png" />
       </head>
@@ -119,9 +111,10 @@ export default function RootLayout({
         <ScrollProgress />
         <LanguageProvider>
           <SEOJsonLd />
+          <a href="#main-content" className="skip-link">Skip to content</a>
           <div className="min-h-screen flex flex-col">
             <Navbar />
-            <main className="flex-grow">
+            <main id="main-content" tabIndex={-1} className="flex-grow focus:outline-none">
               {children}
             </main>
             <Footer />

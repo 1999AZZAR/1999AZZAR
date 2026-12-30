@@ -72,7 +72,7 @@ export default function AboutPage() {
   ];
 
   return (
-    <main className="page-container">
+    <div className="page-container">
       {/* IDENTITY */}
       <motion.section variants={fadeUp} initial="hidden" animate="visible" className="section-spacing border-b border-border pb-16 md:pb-20">
         <div className="flex items-center gap-2.5 mb-6">
@@ -283,6 +283,6 @@ export default function AboutPage() {
           ))}
         </motion.div>
       </motion.section>
-    </main>
+    </div>
   );
 }

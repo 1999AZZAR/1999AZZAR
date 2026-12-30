@@ -15,12 +15,12 @@ export default function SEOJsonLd() {
         "givenName": "Azzar",
         "familyName": "Budiyanto",
         "alternateName": "1999AZZAR",
-        "url": `${siteUrl}/porto`,
+        "url": siteUrl,
         "image": {
           "@type": "ImageObject",
-          "url": "https://raw.githubusercontent.com/1999AZZAR/1999AZZAR/readme/public/azzar.png",
-          "width": 800,
-          "height": 800
+          "url": `${siteUrl}/azzar.png`,
+          "width": 1200,
+          "height": 1200
         },
         "jobTitle": "Freelance Engineer & Full-Stack Developer",
         "worksFor": {
@@ -31,9 +31,7 @@ export default function SEOJsonLd() {
         "telephone": "+62 82232529804",
         "address": {
           "@type": "PostalAddress",
-          "addressLocality": "Remote",
-          "addressRegion": "Worldwide",
-          "addressCountry": "Available Globally"
+          "addressCountry": "ID"
         },
         "nationality": "Indonesian",
         "knowsLanguage": ["English", "Indonesian", "Arabic", "Javanese"],
@@ -72,12 +70,7 @@ export default function SEOJsonLd() {
         "name": "Azzar Budiyanto Portfolio",
         "description": "Expert freelance engineer & full-stack developer portfolio showcasing IoT solutions, web development, and technical expertise",
         "publisher": { "@id": personId },
-        "inLanguage": ["en", "id"],
-        "potentialAction": {
-          "@type": "SearchAction",
-          "target": `${siteUrl}/porto?search={search_term_string}`,
-          "query-input": "required name=search_term_string"
-        }
+        "inLanguage": ["en", "id"]
       },
       {
         "@type": "ProfessionalService",
@@ -114,9 +107,7 @@ export default function SEOJsonLd() {
         },
         "address": {
           "@type": "PostalAddress",
-          "addressLocality": "Remote",
-          "addressRegion": "Worldwide",
-          "addressCountry": "Available Globally"
+          "addressCountry": "ID"
         },
         "telephone": "+62 82232529804",
         "email": "azzar@glassgallery.my.id"

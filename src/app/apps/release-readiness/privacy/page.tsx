@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Release Readiness Panel for Jira: Privacy Policy — Azzar Budiyanto',
+  title: 'Release Readiness Panel for Jira: Privacy Policy',
   description:
     'What the Release Readiness Panel for Jira reads, what it does with it, and what it never stores or sends.',
   alternates: { canonical: 'https://glassgallery.my.id/apps/release-readiness/privacy' },
@@ -12,7 +12,7 @@ const UPDATED = '19 December 2026';
 
 export default function ReleaseReadinessPrivacyPage() {
   return (
-    <main className="page-container section-spacing">
+    <div className="page-container section-spacing">
       <article className="max-w-3xl space-y-8">
         <header className="space-y-4">
           <span className="section-label">Release Readiness Panel for Jira</span>
@@ -98,6 +98,6 @@ export default function ReleaseReadinessPrivacyPage() {
           </p>
         </section>
       </article>
-    </main>
+    </div>
   );
 }
