@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { getSponsoredPosts } from '@/lib/sponsored';
+import { SponsoredManageBar, SponsoredManageEdit } from '@/components/ui/sponsored-manage';
+import { HUB_API_BASE, getSponsoredPosts } from '@/lib/sponsored';
 
 export const revalidate = 300;
 
@@ -26,6 +27,7 @@ export default async function SponsoredIndexPage() {
           </Link>
           .
         </p>
+        <SponsoredManageBar hubBase={HUB_API_BASE} />
       </header>
 
       {posts.length === 0 ? (
@@ -35,29 +37,31 @@ export default async function SponsoredIndexPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {posts.map((post) => (
-            <Link
-              key={post.slug}
-              href={`/sponsored/${post.slug}`}
-              className="card-surface p-7 flex flex-col justify-between min-h-[200px] group"
-            >
-              <div>
-                <div className="flex justify-between items-start mb-4">
-                  <span className="mono-meta text-accent">sponsored</span>
-                  <ArrowUpRight
-                    size={16}
-                    className="text-text/30 group-hover:text-accent transition-all"
-                    strokeWidth={1.5}
-                  />
+            <div key={post.slug} className="relative">
+              <Link
+                href={`/sponsored/${post.slug}`}
+                className="card-surface p-7 flex flex-col justify-between min-h-[200px] h-full group"
+              >
+                <div>
+                  <div className="flex justify-between items-start mb-4">
+                    <span className="mono-meta text-accent">sponsored</span>
+                    <ArrowUpRight
+                      size={16}
+                      className="text-text/30 group-hover:text-accent transition-all"
+                      strokeWidth={1.5}
+                    />
+                  </div>
+                  <h2 className="heading-md !text-base group-hover:text-accent transition-colors mb-3">
+                    {post.title}
+                  </h2>
+                  {post.excerpt && <p className="text-sm-body text-text/60">{post.excerpt}</p>}
                 </div>
-                <h2 className="heading-md !text-base group-hover:text-accent transition-colors mb-3">
-                  {post.title}
-                </h2>
-                {post.excerpt && <p className="text-sm-body text-text/60">{post.excerpt}</p>}
-              </div>
-              {post.author_name && (
-                <p className="mono-meta text-[0.55rem] mt-6 pt-4 border-t border-border">By {post.author_name}</p>
-              )}
-            </Link>
+                {post.author_name && (
+                  <p className="mono-meta text-[0.55rem] mt-6 pt-4 border-t border-border">By {post.author_name}</p>
+                )}
+              </Link>
+              <SponsoredManageEdit hubBase={HUB_API_BASE} slug={post.slug} />
+            </div>
           ))}
         </div>
       )}
