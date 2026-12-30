@@ -7,7 +7,7 @@ import { HUB_API_BASE, getSponsoredPosts } from '@/lib/sponsored';
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: 'Sponsored posts — Azzar Budiyanto',
+  title: 'Sponsored posts',
   description: 'Paid guest contributions published on glassgallery.my.id.',
   alternates: { canonical: 'https://glassgallery.my.id/sponsored' },
 };
@@ -16,7 +16,7 @@ export default async function SponsoredIndexPage() {
   const posts = await getSponsoredPosts();
 
   return (
-    <main className="page-container section-spacing">
+    <div className="page-container section-spacing">
       <header className="space-y-4 mb-10 max-w-3xl">
         <span className="section-label">Sponsored</span>
         <h1 className="heading-lg">Guest contributions</h1>
@@ -65,6 +65,6 @@ export default async function SponsoredIndexPage() {
           ))}
         </div>
       )}
-    </main>
+    </div>
   );
 }

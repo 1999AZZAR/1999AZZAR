@@ -13,7 +13,9 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   if (pathname === '/porto') {
-    return NextResponse.rewrite(new URL('/projects', request.url))
+    const url = request.nextUrl.clone()
+    url.pathname = '/projects'
+    return NextResponse.redirect(url, 301)
   }
 
   if (pathname.startsWith('/cv')) {
@@ -30,7 +32,9 @@ export function middleware(request: NextRequest) {
       url.pathname = pathname
     }
 
-    return NextResponse.rewrite(url)
+    const res = NextResponse.rewrite(url)
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    return res
   }
 }
 

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service — Azzar Budiyanto',
+  title: 'Terms of Service',
   description:
     'Terms covering use of glassgallery.my.id, the call booking feature, and the limits of what is promised.',
   alternates: { canonical: 'https://glassgallery.my.id/terms' },
@@ -12,7 +12,7 @@ const UPDATED = '13 November 2026';
 
 export default function TermsPage() {
   return (
-    <main className="page-container section-spacing">
+    <div className="page-container section-spacing">
       <article className="max-w-3xl space-y-8">
         <header className="space-y-4">
           <span className="section-label">Legal</span>
@@ -113,6 +113,6 @@ export default function TermsPage() {
           </p>
         </section>
       </article>
-    </main>
+    </div>
   );
 }

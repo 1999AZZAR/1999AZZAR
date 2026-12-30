@@ -7,12 +7,14 @@ export default function BlogFooter({
   feed,
   base,
   total,
+  archiveTotal,
   totalPages,
   safePage,
 }: {
   feed: string;
   base: string;
   total: number;
+  archiveTotal?: number | null;
   totalPages: number;
   safePage: number;
 }) {
@@ -65,7 +67,11 @@ export default function BlogFooter({
         <p className="text-sm-body text-text/50">
           {t('blogSubscribe' as any)} <a href={feed} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">{t('blogRssFeed' as any)}</a> · <a href={base} target="_blank" rel="noopener noreferrer me" className="text-accent hover:underline">{t('blogFullArchive' as any)}</a>
         </p>
-        <p className="mono-meta text-[0.55rem]">{total} {t('articlesCount' as any)}</p>
+        <p className="mono-meta text-[0.55rem]">
+          {archiveTotal && archiveTotal > total
+            ? `${total} ${t('blogLatestOf' as any)} ${archiveTotal.toLocaleString('en-US')} ${t('articlesCount' as any)}`
+            : `${total} ${t('articlesCount' as any)}`}
+        </p>
       </div>
     </>
   );

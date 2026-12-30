@@ -49,7 +49,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   const isActive = (href: string) =>
-    pathname === href || (href === '/projects' && pathname === '/porto');
+    pathname === href;
   const isSectionActive = (item: NavItem) =>
     isActive(item.href) ||
     !!item.children?.some((child) => pathname === child.href || pathname.startsWith(`${child.href}/`));
@@ -128,7 +128,9 @@ export default function Navbar() {
 
         <div className="flex items-center gap-3">
           <button 
+            type="button"
             onClick={toggleLanguage}
+            aria-label={language === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
             className="hidden sm:flex items-center gap-2 font-mono text-[0.65rem] uppercase tracking-widest text-text hover:text-text-2 border-l border-border pl-5 h-8 transition-colors"
           >
             <Globe size={12} />
@@ -140,10 +142,14 @@ export default function Navbar() {
           </Link>
 
           <button 
+            type="button"
             className="lg:hidden p-2 text-text-2 hover:text-accent transition-colors"
             onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? (language === 'id' ? 'Tutup menu' : 'Close menu') : (language === 'id' ? 'Buka menu' : 'Open menu')}
+            aria-expanded={isOpen}
+            aria-controls="mobile-menu"
           >
-            {isOpen ? <X size={20} /> : <Menu size={20} />}
+            {isOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -151,6 +157,7 @@ export default function Navbar() {
       <AnimatePresence>
         {isOpen && (
           <motion.div 
+            id="mobile-menu"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

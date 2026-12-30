@@ -47,7 +47,7 @@ const STEPS = [
 
 export default function WriteForUsPage() {
   return (
-    <main className="page-container section-spacing">
+    <div className="page-container section-spacing">
       <article className="max-w-3xl space-y-10">
         <header className="space-y-4">
           <span className="section-label">Write for us</span>
@@ -108,6 +108,6 @@ export default function WriteForUsPage() {
           </a>
         </section>
       </article>
-    </main>
+    </div>
   );
 }
