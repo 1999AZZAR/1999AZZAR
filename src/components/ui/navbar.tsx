@@ -4,19 +4,41 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
-import { Globe, Menu, X, ArrowUpRight } from 'lucide-react';
+import { Globe, Menu, X, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BlotcatMark } from '@/components/ui/blotcat-logo';
 
-const navItems = [
+type NavLabel =
+  | 'navHome'
+  | 'navAbout'
+  | 'navServices'
+  | 'navBlog'
+  | 'navPortfolio'
+  | 'navArcade'
+  | 'navContact'
+  | 'navJournalEssays'
+  | 'navSponsored'
+  | 'navWriteForUs';
+
+type NavItem = { href: string; labelKey: NavLabel; children?: { href: string; labelKey: NavLabel }[] };
+
+const navItems: NavItem[] = [
   { href: '/', labelKey: 'navHome' },
   { href: '/about', labelKey: 'navAbout' },
   { href: '/services', labelKey: 'navServices' },
-  { href: '/blog', labelKey: 'navBlog' },
+  {
+    href: '/blog',
+    labelKey: 'navBlog',
+    children: [
+      { href: '/blog', labelKey: 'navJournalEssays' },
+      { href: '/sponsored', labelKey: 'navSponsored' },
+      { href: '/write-for-us', labelKey: 'navWriteForUs' },
+    ],
+  },
   { href: '/projects', labelKey: 'navPortfolio' },
   { href: '/arcade', labelKey: 'navArcade' },
   { href: '/contact', labelKey: 'navContact' },
-] as const;
+];
 
 export default function Navbar() {
   const { language, setLanguage, t } = useLanguage();
@@ -26,6 +48,9 @@ export default function Navbar() {
 
   const isActive = (href: string) =>
     pathname === href || (href === '/projects' && pathname === '/porto');
+  const isSectionActive = (item: NavItem) =>
+    isActive(item.href) ||
+    !!item.children?.some((child) => pathname === child.href || pathname.startsWith(`${child.href}/`));
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -55,16 +80,48 @@ export default function Navbar() {
         </Link>
 
         <div className="hidden lg:flex items-center gap-1">
-          {navItems.map((item) => (
-            <Link 
-              key={item.href} 
-              href={item.href}
-              aria-current={isActive(item.href) ? 'page' : undefined}
-              className={`nav-link px-2 xl:px-4 py-2 font-mono text-[0.7rem] uppercase tracking-[0.15em] rounded-md transition-colors ${isActive(item.href) ? 'nav-link-active' : 'text-text hover:text-accent'}`}
-            >
-              {t(item.labelKey)}
-            </Link>
-          ))}
+          {navItems.map((item) =>
+            item.children ? (
+              <div key={item.href} className="relative group">
+                <Link
+                  href={item.href}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                  aria-haspopup="true"
+                  className={`nav-link inline-flex items-center gap-1 px-2 xl:px-4 py-2 font-mono text-[0.7rem] uppercase tracking-[0.15em] rounded-md transition-colors ${isSectionActive(item) ? 'nav-link-active' : 'text-text hover:text-accent'}`}
+                >
+                  {t(item.labelKey)}
+                  <ChevronDown size={11} className="transition-transform group-hover:rotate-180 group-focus-within:rotate-180" />
+                </Link>
+                <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-opacity absolute left-0 top-full pt-2 z-50">
+                  <ul
+                    aria-label={`${t(item.labelKey)} ${t('navSubmenu')}`}
+                    className="min-w-[11rem] rounded-lg border border-border bg-paper shadow-lg p-1.5"
+                  >
+                    {item.children.map((child) => (
+                      <li key={child.href}>
+                        <Link
+                          href={child.href}
+                          aria-current={isActive(child.href) ? 'page' : undefined}
+                          className={`block px-3 py-2 font-mono text-[0.65rem] uppercase tracking-[0.12em] rounded-md transition-colors ${isActive(child.href) ? 'text-accent bg-paper-3' : 'text-text hover:text-accent hover:bg-paper-3'}`}
+                        >
+                          {t(child.labelKey)}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ) : (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                className={`nav-link px-2 xl:px-4 py-2 font-mono text-[0.7rem] uppercase tracking-[0.15em] rounded-md transition-colors ${isActive(item.href) ? 'nav-link-active' : 'text-text hover:text-accent'}`}
+              >
+                {t(item.labelKey)}
+              </Link>
+            )
+          )}
         </div>
 
         <div className="flex items-center gap-3">
@@ -109,11 +166,26 @@ export default function Navbar() {
                     href={item.href}
                     onClick={() => setIsOpen(false)}
                     aria-current={isActive(item.href) ? 'page' : undefined}
-                    className={`flex items-center justify-between py-3 px-4 font-display text-lg font-medium rounded-md transition-colors ${isActive(item.href) ? 'text-accent' : 'text-text-2 hover:text-accent hover:bg-paper-3'}`}
+                    className={`flex items-center justify-between py-3 px-4 font-display text-lg font-medium rounded-md transition-colors ${isSectionActive(item) ? 'text-accent' : 'text-text-2 hover:text-accent hover:bg-paper-3'}`}
                   >
                     {t(item.labelKey)}
                     <ArrowUpRight size={14} className="opacity-30" />
                   </Link>
+                  {item.children && (
+                    <div className="ml-4 pl-3 border-l border-border space-y-0.5 mb-1">
+                      {item.children.map((child) => (
+                        <Link
+                          key={child.href}
+                          href={child.href}
+                          onClick={() => setIsOpen(false)}
+                          aria-current={isActive(child.href) ? 'page' : undefined}
+                          className={`block py-2 px-3 font-mono text-[0.7rem] uppercase tracking-[0.12em] rounded-md transition-colors ${isActive(child.href) ? 'text-accent' : 'text-text hover:text-accent hover:bg-paper-3'}`}
+                        >
+                          {t(child.labelKey)}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
                 </motion.div>
               ))}
               <div className="pt-4 mt-4 border-t border-border">
