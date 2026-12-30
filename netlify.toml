@@ -25,6 +25,12 @@
   force = true
 
 [[redirects]]
+  from = "/cv/cover_*"
+  to = "/cv"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/porto"
   to = "/projects"
   status = 301
