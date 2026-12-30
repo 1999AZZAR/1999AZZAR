@@ -1,0 +1,66 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
+import { getSponsoredPosts } from '@/lib/sponsored';
+
+export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: 'Sponsored posts — Azzar Budiyanto',
+  description: 'Paid guest contributions published on glassgallery.my.id.',
+  alternates: { canonical: 'https://glassgallery.my.id/sponsored' },
+};
+
+export default async function SponsoredIndexPage() {
+  const posts = await getSponsoredPosts();
+
+  return (
+    <main className="page-container section-spacing">
+      <header className="space-y-4 mb-10 max-w-3xl">
+        <span className="section-label">Sponsored</span>
+        <h1 className="heading-lg">Guest contributions</h1>
+        <p className="text-sm-body">
+          Paid articles from guest authors. They are labelled as sponsored and are not my own work.{' '}
+          <Link href="/write-for-us" className="text-accent hover:underline">
+            Write for us
+          </Link>
+          .
+        </p>
+      </header>
+
+      {posts.length === 0 ? (
+        <div className="card-surface p-12 text-center">
+          <p className="text-sm-body text-text/50">No guest contributions yet.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {posts.map((post) => (
+            <Link
+              key={post.slug}
+              href={`/sponsored/${post.slug}`}
+              className="card-surface p-7 flex flex-col justify-between min-h-[200px] group"
+            >
+              <div>
+                <div className="flex justify-between items-start mb-4">
+                  <span className="mono-meta text-accent">sponsored</span>
+                  <ArrowUpRight
+                    size={16}
+                    className="text-text/30 group-hover:text-accent transition-all"
+                    strokeWidth={1.5}
+                  />
+                </div>
+                <h2 className="heading-md !text-base group-hover:text-accent transition-colors mb-3">
+                  {post.title}
+                </h2>
+                {post.excerpt && <p className="text-sm-body text-text/60">{post.excerpt}</p>}
+              </div>
+              {post.author_name && (
+                <p className="mono-meta text-[0.55rem] mt-6 pt-4 border-t border-border">By {post.author_name}</p>
+              )}
+            </Link>
+          ))}
+        </div>
+      )}
+    </main>
+  );
+}

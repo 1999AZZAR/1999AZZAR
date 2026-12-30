@@ -92,6 +92,9 @@ export default function Footer() {
             <Link href="/terms" className="mono-meta text-[0.6rem] hover:text-text-2 transition-colors">
               Terms
             </Link>
+            <Link href="/write-for-us" className="mono-meta text-[0.6rem] hover:text-text-2 transition-colors">
+              Write for us
+            </Link>
           </div>
         </div>
       </div>
