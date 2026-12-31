@@ -10,6 +10,7 @@ export type SponsoredSummary = {
   kind: string;
   link_rel?: LinkRel;
   cover_url?: string | null;
+  cover_avif_url?: string | null;
   cover_width?: number | null;
   cover_height?: number | null;
   cover_alt?: string | null;

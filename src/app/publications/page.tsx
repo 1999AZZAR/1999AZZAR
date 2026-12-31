@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ArrowUpRight, FileText } from 'lucide-react';
+import CoverPicture from '@/components/ui/cover-picture';
 import { PublicationManageEdit, PublicationsManageBar } from '@/components/ui/sponsored-manage';
 import { HUB_API_BASE } from '@/lib/sponsored';
 import { getPublications, publicationCitation, publicationLink, publicationPdf } from '@/lib/publications';
@@ -38,6 +39,7 @@ export default async function PublicationsPage() {
       isPartOf: p.venue ? { '@type': 'Periodical', name: p.venue } : undefined,
       datePublished: p.published_on || (p.year ? String(p.year) : undefined),
       url: publicationLink(p) || undefined,
+      image: p.cover_url || undefined,
     })),
   }).replace(/</g, '\\u003c');
 
@@ -61,37 +63,52 @@ export default async function PublicationsPage() {
             const link = publicationLink(p);
             const pdf = publicationPdf(p);
             const published = formatDate(p.published_on);
+            const hasCover = Boolean(p.cover_url && p.cover_width && p.cover_height);
             return (
-              <li key={p.id} className="card-surface p-7 space-y-3">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="mono-meta text-accent">{p.venue || 'Publication'}</span>
-                  {published && <span className="mono-meta text-[0.55rem]">{published}</span>}
-                </div>
-                <h2 className="heading-md !text-base">
-                  {link ? (
-                    <a href={link} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">
-                      {p.title}
-                    </a>
-                  ) : (
-                    p.title
-                  )}
-                </h2>
-                {p.authors && <p className="text-sm-body text-text/70">{p.authors}</p>}
-                {publicationCitation(p) && <p className="mono-meta text-[0.6rem]">{publicationCitation(p)}</p>}
-                <div className="flex flex-wrap items-center gap-2 pt-2">
-                  {link && (
-                    <a href={link} target="_blank" rel="noopener noreferrer" className="chip inline-flex items-center gap-1">
-                      {p.doi ? `DOI ${p.doi}` : 'Article page'} <ArrowUpRight size={12} />
-                    </a>
-                  )}
-                  {pdf && (
-                    <a href={pdf} target="_blank" rel="noopener noreferrer" className="chip inline-flex items-center gap-1">
-                      <FileText size={12} /> PDF
-                    </a>
-                  )}
-                  <span className="ml-auto">
-                    <PublicationManageEdit hubBase={HUB_API_BASE} id={p.id} />
-                  </span>
+              <li key={p.id} className="card-surface p-7 flex flex-col sm:flex-row gap-6">
+                {hasCover && (
+                  <CoverPicture
+                    src={p.cover_url as string}
+                    avif={p.cover_avif_url}
+                    width={p.cover_width as number}
+                    height={p.cover_height as number}
+                    alt={p.cover_alt || ''}
+                    loading="lazy"
+                    pictureClassName="block w-full sm:w-56 shrink-0"
+                    className="w-full h-auto border border-border"
+                  />
+                )}
+                <div className="flex-1 min-w-0 space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="mono-meta text-accent">{p.venue || 'Publication'}</span>
+                    {published && <span className="mono-meta text-[0.55rem]">{published}</span>}
+                  </div>
+                  <h2 className="heading-md !text-base">
+                    {link ? (
+                      <a href={link} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors">
+                        {p.title}
+                      </a>
+                    ) : (
+                      p.title
+                    )}
+                  </h2>
+                  {p.authors && <p className="text-sm-body text-text/70">{p.authors}</p>}
+                  {publicationCitation(p) && <p className="mono-meta text-[0.6rem]">{publicationCitation(p)}</p>}
+                  <div className="flex flex-wrap items-center gap-2 pt-2">
+                    {link && (
+                      <a href={link} target="_blank" rel="noopener noreferrer" className="chip inline-flex items-center gap-1">
+                        {p.doi ? `DOI ${p.doi}` : 'Article page'} <ArrowUpRight size={12} />
+                      </a>
+                    )}
+                    {pdf && (
+                      <a href={pdf} target="_blank" rel="noopener noreferrer" className="chip inline-flex items-center gap-1">
+                        <FileText size={12} /> PDF
+                      </a>
+                    )}
+                    <span className="ml-auto">
+                      <PublicationManageEdit hubBase={HUB_API_BASE} id={p.id} />
+                    </span>
+                  </div>
                 </div>
               </li>
             );
