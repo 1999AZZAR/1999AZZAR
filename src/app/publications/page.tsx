@@ -11,7 +11,7 @@ export const revalidate = 300;
 
 const APEX_BASE = 'https://glassgallery.my.id';
 
-export const metadata: Metadata = pageMeta('/publications', 'Publications', 'Peer-reviewed journal articles co-authored by Azzar Budiyanto, including Smart Farming Mini Edu-Sim, an ESP32 IoT prototype for primary school STEM (JINITA, 2026).');
+export const metadata: Metadata = pageMeta('/publications', 'Publications', 'Peer-reviewed papers co-authored by Azzar Budiyanto, including Smart Farming Mini Edu-Sim, an ESP32 prototype for primary school STEM (JINITA, 2026).');
 
 function formatDate(value: string | null): string {
   if (!value) return '';

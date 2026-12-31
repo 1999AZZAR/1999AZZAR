@@ -264,6 +264,54 @@ function getProjectSpecimen(project: Project): ArtVaultSpecimen {
   return VAULTS[Math.abs(hash) % VAULTS.length];
 }
 
+function SpecimenFrame({ url }: { url: string }) {
+  const holder = useRef<HTMLDivElement>(null);
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    const el = holder.current;
+    if (!el || show) return;
+    let idleId: number | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const mount = () => {
+      const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+      if (w.requestIdleCallback) idleId = w.requestIdleCallback(() => setShow(true), { timeout: 2000 });
+      else timer = setTimeout(() => setShow(true), 300);
+    };
+    if (!('IntersectionObserver' in window)) {
+      mount();
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        mount();
+      }
+    }, { rootMargin: '150px 0px' });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      if (timer) clearTimeout(timer);
+      const w = window as Window & { cancelIdleCallback?: (id: number) => void };
+      if (idleId !== undefined && w.cancelIdleCallback) w.cancelIdleCallback(idleId);
+    };
+  }, [show]);
+
+  return (
+    <div ref={holder} className="absolute inset-0">
+      {show && (
+        <iframe
+          src={url}
+          title=""
+          loading="lazy"
+          tabIndex={-1}
+          className="absolute inset-0 w-full h-full pointer-events-none scale-[1.02] grayscale-[15%] transition-transform duration-500 group-hover:scale-[1.05]"
+        />
+      )}
+    </div>
+  );
+}
+
 function ProjectCard({ project, index }: { project: Project; index: number }) {
   const projectUrl = project.homepage || project.html_url || '#';
   const specimen = getProjectSpecimen(project);
@@ -276,13 +324,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       className="card-surface overflow-hidden flex flex-col group"
     >
       <div className="relative aspect-video overflow-hidden border-b border-border bg-paper-3" aria-hidden="true">
-        <iframe
-          src={specimen.url}
-          title=""
-          loading="lazy"
-          tabIndex={-1}
-          className="absolute inset-0 w-full h-full pointer-events-none scale-[1.02] grayscale-[15%] transition-transform duration-500 group-hover:scale-[1.05]"
-        />
+        <SpecimenFrame url={specimen.url} />
         <div className="absolute inset-0 bg-gradient-to-t from-paper-3/25 to-transparent pointer-events-none" />
         <span className="absolute top-4 left-4 stamp bg-paper-3/90" title={`${specimen.name} Specimen`}>
           {specimen.code}_{index.toString().padStart(3, '0')}

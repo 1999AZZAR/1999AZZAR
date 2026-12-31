@@ -32,12 +32,12 @@ export default function HomeClient() {
               <span className="stamp ml-2 hidden sm:inline-flex">{t('homeActive' as any)}</span>
             </motion.div>
 
-            <motion.h1 variants={fadeUp} className="heading-xl !text-[clamp(2.8rem,8vw,5.5rem)] !font-[500] tracking-[-0.03em] leading-[0.95]">
+            <h1 className="heading-xl !text-[clamp(2.8rem,8vw,5.5rem)] !font-[500] tracking-[-0.03em] leading-[0.95]">
               Azzar<br />
               <span className="gradient-text">Budiyanto</span>
-            </motion.h1>
+            </h1>
 
-            <motion.p variants={fadeUp} className="text-lg md:text-xl text-text leading-relaxed max-w-2xl font-[350]" dangerouslySetInnerHTML={{ __html: t('heroQuote' as any) }} />
+            <p className="text-lg md:text-xl text-text leading-relaxed max-w-2xl font-[350]" dangerouslySetInnerHTML={{ __html: t('heroQuote' as any) }} />
 
             <motion.div variants={fadeUp} className="flex flex-wrap gap-4 pt-2">
               <Link href="/projects" className="btn-primary">

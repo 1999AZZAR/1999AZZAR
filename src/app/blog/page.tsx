@@ -29,6 +29,7 @@ function safeCodePoint(code: number): string {
 }
 
 const TOPICAL_CATEGORIES = new Set(['iot', 'artificial intelligence', 'devops', 'security', 'coding', 'teknologi']);
+const OFF_TOPIC_TITLE = /\b(saham|ihsg|bursa|pasar modal|miliarder|investor|valuasi|politik|pemilu|geopolitik)\b/i;
 
 type Post = {
   title: string;
@@ -55,7 +56,7 @@ async function getBlogPosts(): Promise<Post[]> {
       const pubDate = get('pubDate');
       const content = get('content:encoded') || get('description');
       const primaryCategory = decodeEntities(get('category')).trim().toLowerCase();
-      if (!TOPICAL_CATEGORIES.has(primaryCategory)) continue;
+      if (!TOPICAL_CATEGORIES.has(primaryCategory) || OFF_TOPIC_TITLE.test(decodeEntities(title))) continue;
       items.push({
         title: decodeEntities(title) || 'Untitled',
         link: decodeEntities(link) || '#',

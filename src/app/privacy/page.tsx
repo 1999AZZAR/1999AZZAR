@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/page-meta';
 import Link from 'next/link';
 
-export const metadata: Metadata = pageMeta('/privacy', 'Privacy Policy', 'How glassgallery.my.id handles personal data: the call booking form, the Ask Mema chat assistant, and site analytics. What is collected, where it goes, how long it is kept, and how to have it removed.');
+export const metadata: Metadata = pageMeta('/privacy', 'Privacy Policy', 'How glassgallery.my.id handles personal data from call booking, the Ask Mema chat and analytics: what is collected, where it goes and how to remove it.');
 
 const UPDATED = '30 December 2026';
 
