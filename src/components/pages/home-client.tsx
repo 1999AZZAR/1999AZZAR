@@ -5,7 +5,13 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import RotatingSkills from '@/components/ui/rotating-skills';
 import { useLanguage } from '@/context/LanguageContext';
-import { fadeUp, stagger } from '@/lib/motion';
+import type { Variants } from 'framer-motion';
+import { fadeUp } from '@/lib/motion';
+
+const heroStagger: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.05 } },
+};
 import FeaturedProjects from '@/components/ui/featured-projects';
 
 export default function HomeClient() {
@@ -17,7 +23,7 @@ export default function HomeClient() {
 
   return (
     <motion.div
-      variants={stagger}
+      variants={heroStagger}
       initial="hidden"
       animate="visible"
       className="page-container"
