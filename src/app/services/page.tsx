@@ -66,6 +66,9 @@ export default function ServicesPage() {
         <p className="text-sm-body max-w-2xl">
           High-performance engineering solutions for complex digital and physical challenges.
         </p>
+        <p className="text-sm-body max-w-2xl mt-3">
+          <Link href="/jasa" lang="id" className="text-accent underline">Baca dalam bahasa Indonesia: jasa IoT, ESP32, dan aplikasi di Jakarta</Link>
+        </p>
       </motion.section>
 
       <motion.div variants={stagger} initial="hidden" animate="visible" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

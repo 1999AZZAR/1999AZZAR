@@ -1,12 +1,8 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/page-meta';
 import Link from 'next/link';
 
-export const metadata: Metadata = {
-  title: 'Terms of Service',
-  description:
-    'Terms covering use of glassgallery.my.id, the call booking feature, and the limits of what is promised.',
-  alternates: { canonical: 'https://glassgallery.my.id/terms' },
-};
+export const metadata: Metadata = pageMeta('/terms', 'Terms of Service', 'Terms covering use of glassgallery.my.id, the call booking feature, and the limits of what is promised.');
 
 const UPDATED = '13 November 2026';
 

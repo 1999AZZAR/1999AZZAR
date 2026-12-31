@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/page-meta';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import CoverPicture from '@/components/ui/cover-picture';
@@ -7,11 +8,7 @@ import { HUB_API_BASE, getSponsoredPosts, postLabel } from '@/lib/sponsored';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: 'Guest and sponsored posts',
-  description: 'Articles by guest authors on glassgallery.my.id. Paid posts are labelled sponsored.',
-  alternates: { canonical: 'https://glassgallery.my.id/sponsored' },
-};
+export const metadata: Metadata = pageMeta('/sponsored', 'Guest and sponsored posts', 'Articles by guest authors on glassgallery.my.id. Paid posts are labelled sponsored.');
 
 export default async function SponsoredIndexPage() {
   const posts = await getSponsoredPosts();

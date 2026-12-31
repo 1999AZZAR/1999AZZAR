@@ -31,14 +31,20 @@ export default function SEOJsonLd() {
         "telephone": "+62 82232529804",
         "address": {
           "@type": "PostalAddress",
+          "addressLocality": "Jakarta",
           "addressCountry": "ID"
+        },
+        "affiliation": {
+          "@type": "Organization",
+          "name": "Braincore Indonesia"
         },
         "nationality": "Indonesian",
         "knowsLanguage": ["English", "Indonesian", "Arabic", "Javanese"],
         "knowsAbout": [
           "IoT Development", "Web Development", "Arduino Programming", "Python Programming",
           "JavaScript Development", "Embedded Systems", "Machine Learning", "Artificial Intelligence",
-          "Full-Stack Development", "Mobile Development", "Database Management", "Cloud Computing", "DevOps"
+          "Full-Stack Development", "Mobile Development", "Database Management", "Cloud Computing", "DevOps",
+          "ESP32", "Control Systems", "PID Control", "Linear Quadratic Regulator", "Model Context Protocol", "AI Agents"
         ],
         "hasOccupation": {
           "@type": "Occupation",
@@ -60,7 +66,11 @@ export default function SEOJsonLd() {
           "https://www.instagram.com/azzar_budiyanto/",
           "https://medium.com/@azzar_budiyanto",
           "https://wp.glassgallery.my.id/",
-          "https://orcid.org/0009-0003-6856-7820"
+          "https://orcid.org/0009-0003-6856-7820",
+          "https://wokwi.com/makers/azzar",
+          "https://hela.my.id/",
+          "https://github.com/Hela-Ecosystem",
+          "https://github.com/lily-osp"
         ]
       },
       {
@@ -82,7 +92,11 @@ export default function SEOJsonLd() {
           "Full-Stack Development", "Mobile App Development", "Embedded Systems",
           "AI/ML Solutions", "Technical Consulting", "Software Engineering"
         ],
-        "areaServed": "Worldwide",
+        "areaServed": [
+          { "@type": "City", "name": "Jakarta" },
+          { "@type": "City", "name": "Yogyakarta" },
+          "Worldwide"
+        ],
         "hasOfferCatalog": {
           "@type": "OfferCatalog",
           "name": "Freelance Engineering Services",
@@ -107,20 +121,12 @@ export default function SEOJsonLd() {
         },
         "address": {
           "@type": "PostalAddress",
+          "addressLocality": "Jakarta",
           "addressCountry": "ID"
         },
+        "url": `${siteUrl}/services`,
         "telephone": "+62 82232529804",
         "email": "azzar@glassgallery.my.id"
-      },
-      {
-        "@type": "WebPage",
-        "@id": `${siteUrl}/#webpage`,
-        "url": siteUrl,
-        "name": "Home",
-        "speakable": {
-          "@type": "SpeakableSpecification",
-          "cssSelector": ["header h1", ".headline-editorial", ".pull-quote", "main p"]
-        }
       }
     ]
   };
