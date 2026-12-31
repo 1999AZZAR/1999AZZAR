@@ -55,7 +55,7 @@ export async function generateMetadata({
   const image = coverImage(post) ?? OG_IMAGE;
   const description = post.excerpt || undefined;
   return {
-    title: `${post.title} — ${postLabel(post)}`,
+    title: post.title.length > 42 ? { absolute: post.title } : `${post.title} — ${postLabel(post)}`,
     description,
     alternates: { canonical: url },
     robots: post.preview ? { index: false, follow: false } : undefined,

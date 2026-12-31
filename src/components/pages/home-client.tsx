@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import RotatingSkills from '@/components/ui/rotating-skills';
 import { useLanguage } from '@/context/LanguageContext';
 import { fadeUp, stagger } from '@/lib/motion';
+import FeaturedProjects from '@/components/ui/featured-projects';
 
 export default function HomeClient() {
   const { t, language } = useLanguage();
@@ -62,6 +63,14 @@ export default function HomeClient() {
           </motion.div>
         </div>
       </section>
+
+      {/* WHAT I BUILD */}
+      <motion.div variants={fadeUp}>
+        <FeaturedProjects
+          heading={language === 'id' ? 'Yang saya bangun' : 'What I build'}
+          className="section-spacing border-b border-border pb-16 md:pb-20"
+        />
+      </motion.div>
 
       {/* STATUS + SKILLS */}
       <section className="section-spacing">

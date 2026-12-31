@@ -15,6 +15,21 @@ export const metadata: Metadata = {
   },
 };
 
+const homeJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': 'https://glassgallery.my.id/#webpage',
+  url: 'https://glassgallery.my.id/',
+  name: 'Azzar Budiyanto | IoT & Full-Stack Engineer',
+  isPartOf: { '@id': 'https://glassgallery.my.id/#website' },
+  about: { '@id': 'https://glassgallery.my.id/#person' },
+});
+
 export default function HomePage() {
-  return <HomeClient />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: homeJsonLd }} />
+      <HomeClient />
+    </>
+  );
 }

@@ -1,12 +1,8 @@
 import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/page-meta';
 import Link from 'next/link';
 
-export const metadata: Metadata = {
-  title: 'Write for us — Guest posts and link insertions',
-  description:
-    'Rates, payment terms, link policy and content guidelines for guest posts and link insertions on glassgallery.my.id.',
-  alternates: { canonical: 'https://glassgallery.my.id/write-for-us' },
-};
+export const metadata: Metadata = pageMeta('/write-for-us', 'Write for us: guest posts', 'Rates, payment terms, link policy and content guidelines for guest posts and link insertions on glassgallery.my.id.');
 
 const CONTACT_EMAIL = 'azzar@glassgallery.my.id';
 const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Guest post enquiry: glassgallery.my.id')}`;

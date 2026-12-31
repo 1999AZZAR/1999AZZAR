@@ -28,15 +28,7 @@ function safeCodePoint(code: number): string {
   return Number.isInteger(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
 }
 
-async function getArchiveTotal(): Promise<number | null> {
-  try {
-    const res = await fetch(`${WP_BASE}/wp-json/wp/v2/posts?per_page=1&_fields=id`, { next: { revalidate: 3600 } });
-    const total = Number(res.headers.get('x-wp-total'));
-    return Number.isFinite(total) && total > 0 ? total : null;
-  } catch {
-    return null;
-  }
-}
+const TOPICAL_CATEGORIES = new Set(['iot', 'artificial intelligence', 'devops', 'security', 'coding', 'teknologi']);
 
 type Post = {
   title: string;
@@ -62,6 +54,8 @@ async function getBlogPosts(): Promise<Post[]> {
       const link = get('link');
       const pubDate = get('pubDate');
       const content = get('content:encoded') || get('description');
+      const primaryCategory = decodeEntities(get('category')).trim().toLowerCase();
+      if (!TOPICAL_CATEGORIES.has(primaryCategory)) continue;
       items.push({
         title: decodeEntities(title) || 'Untitled',
         link: decodeEntities(link) || '#',
@@ -77,8 +71,8 @@ async function getBlogPosts(): Promise<Post[]> {
 }
 
 export function generateMetadata(): Metadata {
-  const title = 'Articles — Wong Edan\'s | IoT, Infrastructure & Engineering';
-  const description = 'Tech news and notes on IoT, infrastructure and engineering from Wong Edan\'s, produced by Mema, the automated writing pipeline Azzar Budiyanto built and runs.';
+  const title = 'IoT, AI & DevOps Articles';
+  const description = 'IoT, AI, DevOps and security articles from Wong Edan\'s, produced by Mema, the automated writing pipeline Azzar Budiyanto built and runs.';
   return {
     title,
     description,
@@ -167,7 +161,7 @@ export default async function BlogPage({
       <BlogHeader />
 
       <p className="text-sm-body mb-10 max-w-2xl">
-        Tech news and notes, written by Mema, the automated writing pipeline that{' '}
+        IoT, AI, DevOps and security articles, written by Mema, the automated writing pipeline that{' '}
         <Link href="/about" className="text-accent hover:underline">Azzar Budiyanto</Link> built and runs.
         Full articles on{' '}
         <a href={WP_BASE} target="_blank" rel="noopener noreferrer me" className="text-accent hover:underline">
@@ -183,7 +177,7 @@ export default async function BlogPage({
 }
 
 async function BlogPosts({ page }: { page: number }) {
-  const [posts, archiveTotal] = await Promise.all([getBlogPosts(), getArchiveTotal()]);
+  const posts = await getBlogPosts();
   const itemListJsonLd = buildItemListJsonLd(posts);
   const personJsonLd = buildBlogPersonJsonLd();
   const totalPages = Math.max(1, Math.ceil(posts.length / BLOG_PAGE_SIZE));
@@ -231,7 +225,7 @@ async function BlogPosts({ page }: { page: number }) {
         </div>
       )}
 
-      <BlogFooter feed={WP_FEED} base={WP_BASE} total={posts.length} archiveTotal={archiveTotal} totalPages={totalPages} safePage={safePage} />
+      <BlogFooter feed={WP_FEED} base={WP_BASE} total={posts.length} archiveTotal={null} totalPages={totalPages} safePage={safePage} />
     </>
   );
 }

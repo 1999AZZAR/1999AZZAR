@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef, type ReactNode } from 'react';
 import { useGitHubProjects, Project } from '@/hooks/useGitHubProjects';
 import { useLanguage } from '@/context/LanguageContext';
 import { motion } from 'framer-motion';
@@ -13,7 +13,7 @@ type ViewType = 'web' | 'repos';
 
 const PAGE_SIZE = 12;
 
-export default function ProjectsClient({ initialProjects = [] }: { initialProjects?: Project[] }) {
+export default function ProjectsClient({ initialProjects = [], featured }: { initialProjects?: Project[]; featured?: ReactNode }) {
   const { projects, loading, error } = useGitHubProjects(initialProjects);
   const { t, language } = useLanguage();
   const [currentView, setCurrentView] = useState<ViewType>('repos');
@@ -125,6 +125,8 @@ export default function ProjectsClient({ initialProjects = [] }: { initialProjec
           </div>
         </div>
       </section>
+
+      {featured}
 
       {loading ? (
         <ProjectGridSkeleton count={6} />

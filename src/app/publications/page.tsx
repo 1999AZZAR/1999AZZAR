@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { pageMeta } from '@/lib/page-meta';
 import { ArrowUpRight, FileText } from 'lucide-react';
 import CoverPicture from '@/components/ui/cover-picture';
 import { PublicationManageEdit, PublicationsManageBar } from '@/components/ui/sponsored-manage';
@@ -9,11 +11,7 @@ export const revalidate = 300;
 
 const APEX_BASE = 'https://glassgallery.my.id';
 
-export const metadata: Metadata = {
-  title: 'Publications',
-  description: 'Peer-reviewed journal articles and papers co-authored by Azzar Budiyanto.',
-  alternates: { canonical: `${APEX_BASE}/publications` },
-};
+export const metadata: Metadata = pageMeta('/publications', 'Publications', 'Peer-reviewed journal articles co-authored by Azzar Budiyanto, including Smart Farming Mini Edu-Sim, an ESP32 IoT prototype for primary school STEM (JINITA, 2026).');
 
 function formatDate(value: string | null): string {
   if (!value) return '';
@@ -49,7 +47,10 @@ export default async function PublicationsPage() {
       <header className="space-y-4 mb-10 max-w-3xl">
         <span className="section-label">Journal</span>
         <h1 className="heading-lg">Publications</h1>
-        <p className="text-sm-body">Peer-reviewed articles and papers I have co-authored.</p>
+        <p className="text-sm-body">
+          Peer-reviewed articles and papers I have co-authored. The ESP32 prototype behind the JINITA paper is written up on the{' '}
+          <Link href="/projects/smart-farming-edu-sim" className="text-accent underline">Smart Farming Mini Edu-Sim project page</Link>.
+        </p>
         <PublicationsManageBar hubBase={HUB_API_BASE} />
       </header>
 
