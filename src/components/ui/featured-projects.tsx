@@ -10,8 +10,8 @@ export default function FeaturedProjects({ heading = 'Featured work', className 
         {FEATURED_PROJECTS.map((p) => (
           <li key={p.slug}>
             <Link href={`/projects/${p.slug}`} className="card-surface block p-7 h-full space-y-3 group">
-              <span className="section-label">{p.kicker}</span>
-              <p className="heading-md group-hover:text-accent transition-colors inline-flex items-center gap-2">
+              <div><span className="section-label">{p.kicker}</span></div>
+              <p className="heading-md group-hover:text-accent transition-colors flex items-center gap-2">
                 {p.name} <ArrowUpRight size={14} aria-hidden="true" />
               </p>
               <p className="text-sm-body">{p.description}</p>
