@@ -165,7 +165,7 @@ export default async function FeaturedProjectPage({ params }: { params: Params }
           {others.map((p) => (
             <li key={p.slug}>
               <Link href={`/projects/${p.slug}`} className="card-surface block p-6 h-full group">
-                <span className="section-label">{p.kicker}</span>
+                <div><span className="section-label">{p.kicker}</span></div>
                 <p className="heading-md mt-2 group-hover:text-accent transition-colors">{p.name}</p>
               </Link>
             </li>
