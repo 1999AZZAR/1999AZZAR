@@ -90,7 +90,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     title: 'AutoTunePID: a PID controller library for Arduino with auto-tuning',
     metaTitle: 'AutoTunePID: Arduino PID Library with Auto-Tuning',
     description:
-      'AutoTunePID is an open-source Arduino PID controller library with five auto-tuning methods, anti-windup and input and output filtering, for ESP32, STM32, SAMD and AVR.',
+      'AutoTunePID: open-source Arduino PID library with five auto-tuning methods, anti-windup and signal filtering, for ESP32, STM32, SAMD and AVR boards.',
     summary:
       'AutoTunePID is my PID controller library for the Arduino IDE. It tunes itself with one of five methods, so you can get a stable loop on a heater, motor or fan without hand-tuning Kp, Ki and Kd first.',
     facts: [
@@ -145,7 +145,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     title: 'AutoLQR: a Linear Quadratic Regulator library for Arduino',
     metaTitle: 'AutoLQR: LQR Controller Library for Arduino',
     description:
-      'AutoLQR is a lightweight Arduino LQR controller library that solves the discrete algebraic Riccati equation on the microcontroller, with static or dynamic memory allocation.',
+      'AutoLQR: a lightweight Arduino LQR controller library that solves the Riccati equation on the board, with static or dynamic memory allocation.',
     summary:
       'AutoLQR brings optimal state-feedback control to small microcontrollers. You describe your system with A and B matrices and your costs with Q and R, and the library computes the gain matrix K on the board.',
     facts: [
