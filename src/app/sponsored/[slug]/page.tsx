@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import CoverPicture from '@/components/ui/cover-picture';
 import SponsoredBody from '@/components/ui/sponsored-body';
 import { SponsoredManageBar } from '@/components/ui/sponsored-manage';
 import { OG_IMAGE } from '@/lib/page-meta';
@@ -143,8 +144,9 @@ export default async function SponsoredPostPage({
         </header>
 
         {cover && (
-          <img
+          <CoverPicture
             src={cover.url}
+            avif={post.cover_avif_url}
             width={cover.width}
             height={cover.height}
             alt={cover.alt}

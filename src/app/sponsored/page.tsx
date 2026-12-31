@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import CoverPicture from '@/components/ui/cover-picture';
 import { SponsoredManageBar, SponsoredManageEdit } from '@/components/ui/sponsored-manage';
 import { HUB_API_BASE, getSponsoredPosts, postLabel } from '@/lib/sponsored';
 
@@ -44,8 +45,9 @@ export default async function SponsoredIndexPage() {
               >
                 <div>
                   {post.cover_url && post.cover_width && post.cover_height && (
-                    <img
+                    <CoverPicture
                       src={post.cover_url}
+                      avif={post.cover_avif_url}
                       width={post.cover_width}
                       height={post.cover_height}
                       alt=""

@@ -15,6 +15,11 @@ export type Publication = {
   url: string;
   pdf_url: string;
   abstract: string;
+  cover_url?: string | null;
+  cover_avif_url?: string | null;
+  cover_width?: number | null;
+  cover_height?: number | null;
+  cover_alt?: string | null;
 };
 
 const DOI_RE = /^10\.\d{4,9}\/\S+$/;
